@@ -1,0 +1,477 @@
+<?php
+/**
+ * Settings and admin pages.
+ *
+ * @package Chat Quote
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class TQFW_Settings {
+
+	const OPTION_NAME = 'tqfw_settings';
+
+	/**
+	 * Register hooks.
+	 *
+	 * @return void
+	 */
+	public function register_hooks() {
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_menu', array( $this, 'register_menu_pages' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'maybe_enqueue_admin_assets' ) );
+	}
+
+	/**
+	 * Load admin assets on the settings screen.
+	 *
+	 * @param string $hook_suffix Current admin hook suffix.
+	 * @return void
+	 */
+	public function maybe_enqueue_admin_assets( $hook_suffix ) {
+		if ( false === strpos( $hook_suffix, 'tqfw-settings' ) ) {
+			return;
+		}
+
+		wp_enqueue_media();
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+		wp_enqueue_script(
+			'tqfw-admin-settings',
+			TQFW_URL . 'assets/js/admin-settings.js',
+			array( 'wp-color-picker' ),
+			TQFW_VERSION,
+			true
+		);
+	}
+
+	/**
+	 * Default settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function get_default_settings() {
+		return array(
+			'whatsapp_number'            => '',
+			'whatsapp_fallback_number'   => '',
+			'enable_product_button'      => 1,
+			'enable_shop_button'         => 1,
+			'enable_cart_button'         => 1,
+			'enable_floating_button'     => 1,
+			'enable_chat_widget'         => 1,
+			'floating_button_text'       => __( 'Chat with us', 'chat-quote-for-woocommerce' ),
+			'chat_popup_title'           => __( 'Chat with us', 'chat-quote-for-woocommerce' ),
+			'require_phone_number'       => 0,
+			'auto_redirect_whatsapp'     => 0,
+			'button_position'            => 'after_add_to_cart',
+			'button_background_color'    => '#0f766e',
+			'button_text_color'          => '#ffffff',
+			'button_border_color'        => '#0f766e',
+			'button_hover_color'         => '#134e4a',
+			'button_border_radius'       => '999px',
+			'button_icon_url'            => '',
+			'floating_button_icon_url'   => '',
+			'shop_button_icon_url'       => '',
+			'button_icon_size'           => '18px',
+			'default_message_template'   => "Hello,\n\nI am interested in:\n\nProduct: {product_name}\nPrice: {product_price}\nQuantity: {product_qty}\n\nPlease provide a quote.",
+		);
+	}
+
+	/**
+	 * Get merged settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function get_settings() {
+		return wp_parse_args( get_option( self::OPTION_NAME, array() ), self::get_default_settings() );
+	}
+
+	/**
+	 * Get one setting.
+	 *
+	 * @param string $key     Setting key.
+	 * @param mixed  $default Default value.
+	 * @return mixed
+	 */
+	public static function get_setting( $key, $default = '' ) {
+		$settings = self::get_settings();
+		return isset( $settings[ $key ] ) ? $settings[ $key ] : $default;
+	}
+
+	/**
+	 * Build inline CSS variables for button styling.
+	 *
+	 * @return string
+	 */
+	public static function get_button_style_attr() {
+		$settings = self::get_settings();
+
+		$style = array(
+			'--tqfw-button-bg:' . ( ! empty( $settings['button_background_color'] ) ? $settings['button_background_color'] : '#0f766e' ),
+			'--tqfw-button-text:' . ( ! empty( $settings['button_text_color'] ) ? $settings['button_text_color'] : '#ffffff' ),
+			'--tqfw-button-border:' . ( ! empty( $settings['button_border_color'] ) ? $settings['button_border_color'] : '#0f766e' ),
+			'--tqfw-button-hover-bg:' . ( ! empty( $settings['button_hover_color'] ) ? $settings['button_hover_color'] : '#134e4a' ),
+			'--tqfw-button-hover-text:' . ( ! empty( $settings['button_text_color'] ) ? $settings['button_text_color'] : '#ffffff' ),
+			'--tqfw-button-radius:' . ( ! empty( $settings['button_border_radius'] ) ? $settings['button_border_radius'] : '999px' ),
+			'--tqfw-button-icon-size:' . ( ! empty( $settings['button_icon_size'] ) ? $settings['button_icon_size'] : '18px' ),
+			'--tqfw-button-icon-url:' . ( ! empty( $settings['button_icon_url'] ) ? 'url(' . $settings['button_icon_url'] . ')' : 'none' ),
+		);
+
+		return implode( ';', array_map( 'esc_attr', $style ) );
+	}
+
+	/**
+	 * Build inline CSS for WooCommerce buttons.
+	 *
+	 * @return string
+	 */
+	public static function get_button_inline_style() {
+		$settings = self::get_settings();
+
+		$background = ! empty( $settings['button_background_color'] ) ? $settings['button_background_color'] : '#0f766e';
+		$text       = ! empty( $settings['button_text_color'] ) ? $settings['button_text_color'] : '#ffffff';
+		$border     = ! empty( $settings['button_border_color'] ) ? $settings['button_border_color'] : $background;
+		$radius     = ! empty( $settings['button_border_radius'] ) ? $settings['button_border_radius'] : '999px';
+
+		return sprintf(
+			'background-color:%1$s !important;color:%2$s !important;border:1px solid %3$s !important;border-radius:%4$s !important;',
+			esc_attr( $background ),
+			esc_attr( $text ),
+			esc_attr( $border ),
+			esc_attr( $radius )
+		);
+	}
+
+	/**
+	 * Get the button icon URL.
+	 *
+	 * @param string $context Button context.
+	 * @return string
+	 */
+	public static function get_button_icon_url( $context = 'default' ) {
+		$settings = self::get_settings();
+
+		if ( 'floating' === $context && ! empty( $settings['floating_button_icon_url'] ) ) {
+			return esc_url( $settings['floating_button_icon_url'] );
+		}
+
+		if ( 'shop' === $context && ! empty( $settings['shop_button_icon_url'] ) ) {
+			return esc_url( $settings['shop_button_icon_url'] );
+		}
+
+		return ! empty( $settings['button_icon_url'] ) ? esc_url( $settings['button_icon_url'] ) : '';
+	}
+
+	/**
+	 * Register settings API.
+	 *
+	 * @return void
+	 */
+	public function register_settings() {
+		register_setting(
+			'tqfw_settings_group',
+			self::OPTION_NAME,
+			array(
+				'sanitize_callback' => array( $this, 'sanitize_settings' ),
+				'default'           => self::get_default_settings(),
+			)
+		);
+
+		add_settings_section(
+			'tqfw_general_section',
+			__( 'General Settings', 'chat-quote-for-woocommerce' ),
+			array( $this, 'render_general_section' ),
+			'tqfw-settings'
+		);
+
+		add_settings_section(
+			'tqfw_widget_section',
+			__( 'Chat Widget', 'chat-quote-for-woocommerce' ),
+			array( $this, 'render_widget_section' ),
+			'tqfw-settings'
+		);
+
+		add_settings_section(
+			'tqfw_buttons_section',
+			__( 'WhatsApp Buttons', 'chat-quote-for-woocommerce' ),
+			array( $this, 'render_buttons_section' ),
+			'tqfw-settings'
+		);
+
+		$this->register_field( 'whatsapp_number', 'tqfw_general_section', __( 'WhatsApp Number', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+		$this->register_field( 'whatsapp_fallback_number', 'tqfw_general_section', __( 'WhatsApp Fallback Number', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+		$this->register_field( 'button_position', 'tqfw_general_section', __( 'Button Position', 'chat-quote-for-woocommerce' ), array( $this, 'render_button_position_field' ) );
+		$this->register_field( 'default_message_template', 'tqfw_general_section', __( 'Default Message Template', 'chat-quote-for-woocommerce' ), array( $this, 'render_template_field' ) );
+
+		$this->register_field( 'enable_chat_widget', 'tqfw_widget_section', __( 'Enable Chat Widget', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'chat_popup_title', 'tqfw_widget_section', __( 'Chat Popup Title', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+		$this->register_field( 'require_phone_number', 'tqfw_widget_section', __( 'Require Phone Number', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'auto_redirect_whatsapp', 'tqfw_widget_section', __( 'Auto Redirect to WhatsApp', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+
+		$this->register_field( 'enable_product_button', 'tqfw_buttons_section', __( 'Enable Product Button', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'enable_shop_button', 'tqfw_buttons_section', __( 'Enable Shop Button', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'enable_cart_button', 'tqfw_buttons_section', __( 'Enable Cart Button', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'enable_floating_button', 'tqfw_buttons_section', __( 'Enable Floating Button', 'chat-quote-for-woocommerce' ), array( $this, 'render_checkbox_field' ) );
+		$this->register_field( 'floating_button_text', 'tqfw_buttons_section', __( 'Floating Button Text', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+		$this->register_field( 'button_background_color', 'tqfw_buttons_section', __( 'Button Background Color', 'chat-quote-for-woocommerce' ), array( $this, 'render_color_field' ) );
+		$this->register_field( 'button_text_color', 'tqfw_buttons_section', __( 'Button Text Color', 'chat-quote-for-woocommerce' ), array( $this, 'render_color_field' ) );
+		$this->register_field( 'button_border_color', 'tqfw_buttons_section', __( 'Button Border Color', 'chat-quote-for-woocommerce' ), array( $this, 'render_color_field' ) );
+		$this->register_field( 'button_hover_color', 'tqfw_buttons_section', __( 'Button Hover Color', 'chat-quote-for-woocommerce' ), array( $this, 'render_color_field' ) );
+		$this->register_field( 'button_border_radius', 'tqfw_buttons_section', __( 'Button Border Radius', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+		$this->register_field( 'button_icon_url', 'tqfw_buttons_section', __( 'Product and Cart Button Icon', 'chat-quote-for-woocommerce' ), array( $this, 'render_image_field' ) );
+		$this->register_field( 'shop_button_icon_url', 'tqfw_buttons_section', __( 'Shop Button Icon', 'chat-quote-for-woocommerce' ), array( $this, 'render_image_field' ) );
+		$this->register_field( 'floating_button_icon_url', 'tqfw_buttons_section', __( 'Floating Button Icon', 'chat-quote-for-woocommerce' ), array( $this, 'render_image_field' ) );
+		$this->register_field( 'button_icon_size', 'tqfw_buttons_section', __( 'Button Icon Size', 'chat-quote-for-woocommerce' ), array( $this, 'render_text_field' ) );
+	}
+
+	/**
+	 * Register a field.
+	 *
+	 * @param string   $key       Setting key.
+	 * @param string   $section   Section id.
+	 * @param string   $label     Field label.
+	 * @param callable $callback  Render callback.
+	 * @return void
+	 */
+	private function register_field( $key, $section, $label, $callback ) {
+		add_settings_field(
+			$key,
+			$label,
+			$callback,
+			'tqfw-settings',
+			$section,
+			array(
+				'label_for' => $key,
+				'key'       => $key,
+			)
+		);
+	}
+
+	/**
+	 * Register admin menu pages.
+	 *
+	 * @return void
+	 */
+	public function register_menu_pages() {
+		add_menu_page(
+			__( 'Chat Quote', 'chat-quote-for-woocommerce' ),
+			__( 'Chat Quote', 'chat-quote-for-woocommerce' ),
+			'manage_woocommerce',
+			'tqfw-settings',
+			array( $this, 'render_settings_page' ),
+			'dashicons-format-chat',
+			56
+		);
+
+		add_submenu_page(
+			'woocommerce',
+			__( 'Chat Quote', 'chat-quote-for-woocommerce' ),
+			__( 'Chat Quote', 'chat-quote-for-woocommerce' ),
+			'manage_woocommerce',
+			'tqfw-settings',
+			array( $this, 'render_settings_page' )
+		);
+	}
+
+	/**
+	 * Render settings page.
+	 *
+	 * @return void
+	 */
+	public function render_settings_page() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		echo '<div class="wrap">';
+		echo '<h1>' . esc_html__( 'Chat Quote Settings', 'chat-quote-for-woocommerce' ) . '</h1>';
+		echo '<form method="post" action="options.php">';
+		settings_fields( 'tqfw_settings_group' );
+		do_settings_sections( 'tqfw-settings' );
+		submit_button();
+		echo '</form>';
+		echo '</div>';
+	}
+
+	/**
+	 * Sanitize settings.
+	 *
+	 * @param array<string,mixed> $input Raw input.
+	 * @return array<string,mixed>
+	 */
+	public function sanitize_settings( $input ) {
+		$defaults = self::get_default_settings();
+		$sanitized = $defaults;
+		$input     = is_array( $input ) ? wp_unslash( $input ) : array();
+
+		$sanitized['whatsapp_number']          = isset( $input['whatsapp_number'] ) ? sanitize_text_field( $input['whatsapp_number'] ) : '';
+		$sanitized['whatsapp_fallback_number'] = isset( $input['whatsapp_fallback_number'] ) ? sanitize_text_field( $input['whatsapp_fallback_number'] ) : '';
+		$sanitized['floating_button_text']     = isset( $input['floating_button_text'] ) ? sanitize_text_field( $input['floating_button_text'] ) : $defaults['floating_button_text'];
+		$sanitized['chat_popup_title']         = isset( $input['chat_popup_title'] ) ? sanitize_text_field( $input['chat_popup_title'] ) : $defaults['chat_popup_title'];
+		$sanitized['default_message_template'] = isset( $input['default_message_template'] ) ? sanitize_textarea_field( $input['default_message_template'] ) : $defaults['default_message_template'];
+		$sanitized['button_background_color']   = isset( $input['button_background_color'] ) ? sanitize_hex_color( $input['button_background_color'] ) : $defaults['button_background_color'];
+		$sanitized['button_text_color']         = isset( $input['button_text_color'] ) ? sanitize_hex_color( $input['button_text_color'] ) : $defaults['button_text_color'];
+		$sanitized['button_border_color']       = isset( $input['button_border_color'] ) ? sanitize_hex_color( $input['button_border_color'] ) : $defaults['button_border_color'];
+		$sanitized['button_hover_color']        = isset( $input['button_hover_color'] ) ? sanitize_hex_color( $input['button_hover_color'] ) : $defaults['button_hover_color'];
+		$sanitized['button_border_radius']      = isset( $input['button_border_radius'] ) ? sanitize_text_field( $input['button_border_radius'] ) : $defaults['button_border_radius'];
+		$sanitized['button_icon_url']           = isset( $input['button_icon_url'] ) ? esc_url_raw( $input['button_icon_url'] ) : '';
+		$sanitized['floating_button_icon_url']  = isset( $input['floating_button_icon_url'] ) ? esc_url_raw( $input['floating_button_icon_url'] ) : '';
+		$sanitized['shop_button_icon_url']      = isset( $input['shop_button_icon_url'] ) ? esc_url_raw( $input['shop_button_icon_url'] ) : '';
+		$sanitized['button_icon_size']          = isset( $input['button_icon_size'] ) ? sanitize_text_field( $input['button_icon_size'] ) : $defaults['button_icon_size'];
+		$sanitized['enable_product_button']  = ! empty( $input['enable_product_button'] ) ? 1 : 0;
+		$sanitized['enable_shop_button']     = ! empty( $input['enable_shop_button'] ) ? 1 : 0;
+		$sanitized['enable_cart_button']     = ! empty( $input['enable_cart_button'] ) ? 1 : 0;
+		$sanitized['enable_floating_button'] = ! empty( $input['enable_floating_button'] ) ? 1 : 0;
+		$sanitized['enable_chat_widget']     = ! empty( $input['enable_chat_widget'] ) ? 1 : 0;
+		$sanitized['require_phone_number']   = ! empty( $input['require_phone_number'] ) ? 1 : 0;
+		$sanitized['auto_redirect_whatsapp']  = ! empty( $input['auto_redirect_whatsapp'] ) ? 1 : 0;
+
+		$allowed_positions = array( 'before_add_to_cart', 'after_add_to_cart', 'product_meta' );
+		$position          = isset( $input['button_position'] ) ? sanitize_text_field( $input['button_position'] ) : $defaults['button_position'];
+		$sanitized['button_position'] = in_array( $position, $allowed_positions, true ) ? $position : $defaults['button_position'];
+
+		return $sanitized;
+	}
+
+	/**
+	 * General section helper.
+	 *
+	 * @return void
+	 */
+	public function render_general_section() {
+		echo '<p>' . esc_html__( 'Configure your store-level WhatsApp number and global message template.', 'chat-quote-for-woocommerce' ) . '</p>';
+	}
+
+	/**
+	 * Widget section helper.
+	 *
+	 * @return void
+	 */
+	public function render_widget_section() {
+		echo '<p>' . esc_html__( 'The floating button opens an on-site chat widget before any WhatsApp redirect happens.', 'chat-quote-for-woocommerce' ) . '</p>';
+	}
+
+	/**
+	 * Buttons section helper.
+	 *
+	 * @return void
+	 */
+	public function render_buttons_section() {
+		echo '<p>' . esc_html__( 'These buttons link directly to WhatsApp on product, shop, and cart pages.', 'chat-quote-for-woocommerce' ) . '</p>';
+	}
+
+	/**
+	 * Render a checkbox field.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_checkbox_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, 0 );
+		printf(
+			'<label><input type="checkbox" id="%1$s" name="%2$s[%1$s]" value="1" %3$s /> %4$s</label>',
+			esc_attr( $key ),
+			esc_attr( self::OPTION_NAME ),
+			checked( 1, (int) $setting, false ),
+			esc_html__( 'Enabled', 'chat-quote-for-woocommerce' )
+		);
+	}
+
+	/**
+	 * Render a text field.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_text_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, '' );
+		printf(
+			'<input type="text" class="regular-text" id="%1$s" name="%2$s[%1$s]" value="%3$s" />',
+			esc_attr( $key ),
+			esc_attr( self::OPTION_NAME ),
+			esc_attr( $setting )
+		);
+	}
+
+	/**
+	 * Render a color field.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_color_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, '' );
+		printf(
+			'<input type="text" class="tqfw-color-field" id="%1$s" name="%2$s[%1$s]" value="%3$s" />',
+			esc_attr( $key ),
+			esc_attr( self::OPTION_NAME ),
+			esc_attr( $setting )
+		);
+	}
+
+	/**
+	 * Render an image upload field.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_image_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, '' );
+		?>
+		<div class="tqfw-image-field">
+			<input type="text" class="regular-text tqfw-image-url" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $setting ); ?>" />
+			<button type="button" class="button tqfw-upload-image"><?php echo esc_html__( 'Upload Image', 'chat-quote-for-woocommerce' ); ?></button>
+			<button type="button" class="button tqfw-remove-image"><?php echo esc_html__( 'Remove', 'chat-quote-for-woocommerce' ); ?></button>
+			<div class="tqfw-image-preview" <?php echo '' === $setting ? 'style="display:none;"' : ''; ?>>
+				<img src="<?php echo esc_url( $setting ); ?>" alt="" />
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render template field.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_template_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, '' );
+		printf(
+			'<textarea class="large-text code" rows="8" id="%1$s" name="%2$s[%1$s]">%3$s</textarea><p class="description">%4$s</p>',
+			esc_attr( $key ),
+			esc_attr( self::OPTION_NAME ),
+			esc_textarea( $setting ),
+			esc_html__( 'Available variables: {product_name}, {product_price}, {product_sku}, {product_qty}, {product_url}', 'chat-quote-for-woocommerce' )
+		);
+	}
+
+	/**
+	 * Render position selector.
+	 *
+	 * @param array<string,mixed> $args Field args.
+	 * @return void
+	 */
+	public function render_button_position_field( $args ) {
+		$key     = $args['key'];
+		$setting = self::get_setting( $key, 'after_add_to_cart' );
+		$options = array(
+			'before_add_to_cart' => __( 'Before Add to Cart', 'chat-quote-for-woocommerce' ),
+			'after_add_to_cart'  => __( 'After Add to Cart', 'chat-quote-for-woocommerce' ),
+			'product_meta'       => __( 'Product Meta Area', 'chat-quote-for-woocommerce' ),
+		);
+
+		echo '<select id="' . esc_attr( $key ) . '" name="' . esc_attr( self::OPTION_NAME ) . '[' . esc_attr( $key ) . ']">';
+		foreach ( $options as $value => $label ) {
+			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $value ), selected( $setting, $value, false ), esc_html( $label ) );
+		}
+		echo '</select>';
+	}
+}
