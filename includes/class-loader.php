@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class TQFW_Loader {
+class CQFW_Loader {
 
 	/**
 	 * Component instances.
@@ -39,10 +39,12 @@ class TQFW_Loader {
 	 * @return void
 	 */
 	private function load_components() {
-		$this->components['settings']   = new TQFW_Settings();
-		$this->components['analytics']  = new TQFW_Analytics();
-		$this->components['whatsapp']   = new TQFW_WhatsApp();
-		$this->components['cart']       = new TQFW_Cart();
-		$this->components['dashboard']  = new TQFW_Dashboard();
+		$this->components['settings']      = new CQFW_Settings();
+		$this->components['analytics']     = new CQFW_Analytics();
+		$this->components['whatsapp']      = new CQFW_WhatsApp();
+		$this->components['cart']          = new CQFW_Cart();
+		$this->components['dashboard']     = new CQFW_Dashboard();
+		$this->components['quote_form']    = new CQFW_Quote_Form();
+		$this->components['quote_manager'] = new CQFW_Quote_Manager();
 	}
 }

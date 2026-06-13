@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class TQFW_Installer {
+class CQFW_Installer {
 
 	/**
 	 * Run on activation.
@@ -19,15 +19,16 @@ class TQFW_Installer {
 	public static function activate() {
 		self::migrate_old_data();
 		self::create_tables();
+		self::update_db_check();
 
-		update_option( 'tqfw_version', TQFW_VERSION );
-		if ( false === get_option( TQFW_Settings::OPTION_NAME, false ) ) {
-			add_option( TQFW_Settings::OPTION_NAME, TQFW_Settings::get_default_settings() );
+		update_option( 'cqfw_version', CQFW_VERSION );
+		if ( false === get_option( CQFW_Settings::OPTION_NAME, false ) ) {
+			add_option( CQFW_Settings::OPTION_NAME, CQFW_Settings::get_default_settings() );
 		}
 	}
 
 	/**
-	 * Migrate settings options and database tables from wcq to tqfw prefix.
+	 * Migrate settings options and database tables from wcq to cqfw prefix.
 	 *
 	 * @return void
 	 */
@@ -37,21 +38,21 @@ class TQFW_Installer {
 		// 1. Migrate Settings Options.
 		$old_settings = get_option( 'wcq_settings' );
 		if ( false !== $old_settings ) {
-			update_option( 'tqfw_settings', $old_settings );
+			update_option( 'cqfw_settings', $old_settings );
 			delete_option( 'wcq_settings' );
 		}
 
 		$old_version = get_option( 'wcq_version' );
 		if ( false !== $old_version ) {
-			update_option( 'tqfw_version', $old_version );
+			update_option( 'cqfw_version', $old_version );
 			delete_option( 'wcq_version' );
 		}
 
 		// 2. Migrate Database Tables.
 		$old_analytics_table = esc_sql( $wpdb->prefix . 'wcq_analytics' );
-		$new_analytics_table = esc_sql( $wpdb->prefix . 'tqfw_analytics' );
+		$new_analytics_table = esc_sql( $wpdb->prefix . 'cqfw_analytics' );
 		$old_messages_table  = esc_sql( $wpdb->prefix . 'wcq_chat_messages' );
-		$new_messages_table  = esc_sql( $wpdb->prefix . 'tqfw_chat_messages' );
+		$new_messages_table  = esc_sql( $wpdb->prefix . 'cqfw_chat_messages' );
 
 		// Rename analytics table if old exists and new does not.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -85,8 +86,9 @@ class TQFW_Installer {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		$charset_collate = $wpdb->get_charset_collate();
-		$analytics_table = TQFW_Analytics::get_table( 'analytics' );
-		$messages_table  = TQFW_Analytics::get_table( 'messages' );
+		$analytics_table = CQFW_Analytics::get_table( 'analytics' );
+		$messages_table  = CQFW_Analytics::get_table( 'messages' );
+		$quotes_table    = CQFW_Analytics::get_table( 'quotes' );
 
 		$sql_analytics = "CREATE TABLE {$analytics_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -102,6 +104,8 @@ class TQFW_Installer {
 
 		$sql_messages = "CREATE TABLE {$messages_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			session_id varchar(64) NOT NULL DEFAULT '',
+			sender varchar(10) NOT NULL DEFAULT 'visitor',
 			name varchar(191) NOT NULL DEFAULT '',
 			phone varchar(50) NOT NULL DEFAULT '',
 			message longtext NOT NULL,
@@ -110,12 +114,64 @@ class TQFW_Installer {
 			status varchar(20) NOT NULL DEFAULT 'pending',
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
+			KEY session_id (session_id),
 			KEY product_id (product_id),
+			KEY status (status),
+			KEY created_at (created_at)
+		) {$charset_collate};";
+
+		$sql_quotes = "CREATE TABLE {$quotes_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			customer_name varchar(191) NOT NULL DEFAULT '',
+			email varchar(191) NOT NULL DEFAULT '',
+			phone varchar(50) NOT NULL DEFAULT '',
+			product_id bigint(20) unsigned NULL DEFAULT NULL,
+			quantity int(11) NOT NULL DEFAULT 1,
+			budget varchar(100) NOT NULL DEFAULT '',
+			message longtext NOT NULL,
+			status varchar(20) NOT NULL DEFAULT 'new',
+			admin_response longtext NOT NULL,
+			quoted_price varchar(100) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL,
+			updated_at datetime NOT NULL,
+			PRIMARY KEY  (id),
 			KEY status (status),
 			KEY created_at (created_at)
 		) {$charset_collate};";
 
 		dbDelta( $sql_analytics );
 		dbDelta( $sql_messages );
+		dbDelta( $sql_quotes );
+	}
+
+	/**
+	 * Run upgrade checks to add new columns if they do not exist.
+	 *
+	 * @return void
+	 */
+	public static function update_db_check() {
+		global $wpdb;
+		$table = CQFW_Analytics::get_table( 'messages' );
+		if ( empty( $table ) ) {
+			return;
+		}
+
+		// Check if session_id column exists
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$row = $wpdb->get_results( $wpdb->prepare( "SHOW COLUMNS FROM `$table` LIKE %s", 'session_id' ) );
+		if ( empty( $row ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$wpdb->query( "ALTER TABLE `$table` ADD `session_id` varchar(64) NOT NULL DEFAULT '' AFTER `id`" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$wpdb->query( "ALTER TABLE `$table` ADD KEY `session_id` (`session_id`)" );
+		}
+
+		// Check if sender column exists
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$row = $wpdb->get_results( $wpdb->prepare( "SHOW COLUMNS FROM `$table` LIKE %s", 'sender' ) );
+		if ( empty( $row ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$wpdb->query( "ALTER TABLE `$table` ADD `sender` varchar(10) NOT NULL DEFAULT 'visitor' AFTER `session_id`" );
+		}
 	}
 }
