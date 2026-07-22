@@ -13,7 +13,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class CQFW_Dashboard {
+class TQFW_Dashboard {
 
 	/**
 	 * Register hooks.
@@ -23,74 +23,8 @@ class CQFW_Dashboard {
 	public function register_hooks() {
 		add_action( 'admin_menu', array( $this, 'register_admin_pages' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
-		add_action( 'admin_post_cqfw_update_message_status', array( $this, 'handle_status_update' ) );
-		add_action( 'admin_post_cqfw_delete_message', array( $this, 'handle_delete_message' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
-	}
-
-	/**
-	 * Enqueue admin scripts/styles for chat messages screen.
-	 *
-	 * @param string $hook The current admin page hook.
-	 * @return void
-	 */
-	public function enqueue_admin_assets( $hook ) {
-		if ( 'chat-quote_page_cqfw-messages' === $hook ) {
-			wp_enqueue_style(
-				'cqfw-admin-dashboard',
-				CQFW_URL . 'assets/css/admin-dashboard.css',
-				array(),
-				CQFW_VERSION
-			);
-
-			wp_enqueue_script(
-				'cqfw-admin-dashboard',
-				CQFW_URL . 'assets/js/admin-dashboard.js',
-				array( 'jquery' ),
-				CQFW_VERSION,
-				true
-			);
-
-			wp_localize_script(
-				'cqfw-admin-dashboard',
-				'cqfwAdminInbox',
-				array(
-					'ajaxUrl'            => admin_url( 'admin-ajax.php' ),
-					'nonce'              => wp_create_nonce( 'cqfw_admin_nonce' ),
-					'nonceUser'          => wp_create_nonce( 'cqfw_nonce' ),
-					'getConversations'   => 'cqfw_admin_get_conversations',
-					'getHistory'         => 'cqfw_get_chat_history',
-					'sendReply'          => 'cqfw_admin_send_reply',
-					'deleteConversation' => 'cqfw_admin_delete_conversation',
-					'pollMessages'       => 'cqfw_poll_messages',
-					'whatsappNumber'     => CQFW_Settings::get_setting( 'whatsapp_number' ),
-				)
-			);
-		} elseif ( 'chat-quote_page_cqfw-analytics' === $hook ) {
-			wp_enqueue_style(
-				'cqfw-admin-analytics',
-				CQFW_URL . 'assets/css/admin-analytics.css',
-				array(),
-				CQFW_VERSION
-			);
-
-			// Enqueue Chart.js locally
-			wp_enqueue_script(
-				'chart-js',
-				CQFW_URL . 'assets/js/chart.min.js',
-				array(),
-				'3.9.1',
-				true
-			);
-
-			wp_enqueue_script(
-				'cqfw-admin-analytics',
-				CQFW_URL . 'assets/js/admin-analytics.js',
-				array( 'chart-js' ),
-				CQFW_VERSION,
-				true
-			);
-		}
+		add_action( 'admin_post_tqfw_update_message_status', array( $this, 'handle_status_update' ) );
+		add_action( 'admin_post_tqfw_delete_message', array( $this, 'handle_delete_message' ) );
 	}
 
 	/**
@@ -100,20 +34,20 @@ class CQFW_Dashboard {
 	 */
 	public function register_admin_pages() {
 		add_submenu_page(
-			'cqfw-settings',
+			'tqfw-settings',
 			__( 'Chat Messages', 'chat-quote-for-woocommerce' ),
 			__( 'Chat Messages', 'chat-quote-for-woocommerce' ),
 			'manage_woocommerce',
-			'cqfw-messages',
+			'tqfw-messages',
 			array( $this, 'render_messages_page' )
 		);
 
 		add_submenu_page(
-			'cqfw-settings',
+			'tqfw-settings',
 			__( 'Analytics', 'chat-quote-for-woocommerce' ),
 			__( 'Analytics', 'chat-quote-for-woocommerce' ),
 			'manage_woocommerce',
-			'cqfw-analytics',
+			'tqfw-analytics',
 			array( $this, 'render_analytics_page' )
 		);
 	}
@@ -129,7 +63,7 @@ class CQFW_Dashboard {
 		}
 
 		wp_add_dashboard_widget(
-			'cqfw_dashboard_widget',
+			'tqfw_dashboard_widget',
 			__( 'Chat Quote for WooCommerce Analytics', 'chat-quote-for-woocommerce' ),
 			array( $this, 'render_dashboard_widget' )
 		);
@@ -141,13 +75,13 @@ class CQFW_Dashboard {
 	 * @return void
 	 */
 	public function render_dashboard_widget() {
-		$analytics = new CQFW_Analytics();
+		$analytics = new TQFW_Analytics();
 		$total     = $analytics->get_total_clicks();
 		$top       = $analytics->get_top_products( 10 );
 		$days      = $analytics->get_last_seven_days_clicks();
 		$pending   = $analytics->get_message_count( 'pending' );
 
-		echo '<div class="cqfw-dashboard-stats">';
+		echo '<div class="tqfw-dashboard-stats">';
 		echo '<p><strong>' . esc_html__( 'Total Clicks:', 'chat-quote-for-woocommerce' ) . '</strong> ' . esc_html( (string) $total ) . '</p>';
 		echo '<p><strong>' . esc_html__( 'Unread Messages:', 'chat-quote-for-woocommerce' ) . '</strong> ' . esc_html( (string) $pending ) . '</p>';
 		echo '</div>';
@@ -185,111 +119,15 @@ class CQFW_Dashboard {
 			return;
 		}
 
-		$analytics = new CQFW_Analytics();
-		$total     = $analytics->get_total_clicks();
-		$pending   = $analytics->get_message_count( 'pending' );
-		$top       = $analytics->get_top_products( 5 );
-		$days      = $analytics->get_last_seven_days_clicks();
-		
-		// Prepare chart data
-		$chart_labels = array();
-		$chart_data   = array();
-		// Ensure last 7 days are plotted even if some days have 0 clicks
-		for ( $i = 6; $i >= 0; $i-- ) {
-			$date = gmdate( 'Y-m-d', strtotime( "-$i days" ) );
-			$count = 0;
-			foreach ( $days as $day ) {
-				if ( $day['day'] === $date ) {
-					$count = (int) $day['clicks'];
-					break;
-				}
-			}
-			$chart_labels[] = gmdate( 'M j', strtotime( $date ) );
-			$chart_data[]   = $count;
-		}
-
-		// Inject data for JS
-		wp_add_inline_script(
-			'cqfw-admin-analytics',
-			'var cqfwAnalyticsData = ' . wp_json_encode( array(
-				'chartLabels' => $chart_labels,
-				'chartData'   => $chart_data,
-			) ) . ';',
-			'before'
-		);
-
-		?>
-		<div class="cqfw-analytics-wrap">
-			<div class="cqfw-analytics-header">
-				<h1>
-					<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" style="color:var(--cqfw-primary)">
-						<path d="M3 3v18h18v-2H5V3H3zm6 14l-4-4 4-4 4 4 4-4 4 4v-6l-4-4-4 4-4-4-4 4z"/>
-					</svg>
-					<?php esc_html_e( 'Analytics Dashboard', 'chat-quote-for-woocommerce' ); ?>
-				</h1>
-				<p><?php esc_html_e( 'Monitor your WhatsApp engagement and conversion metrics.', 'chat-quote-for-woocommerce' ); ?></p>
-			</div>
-
-			<div class="cqfw-stat-grid">
-				<div class="cqfw-stat-card is-success">
-					<div class="cqfw-stat-icon">
-						<span class="dashicons dashicons-chart-bar"></span>
-					</div>
-					<div class="cqfw-stat-info">
-						<span class="cqfw-stat-label"><?php esc_html_e( 'Total WhatsApp Clicks', 'chat-quote-for-woocommerce' ); ?></span>
-						<span class="cqfw-stat-value" data-target="<?php echo esc_attr( $total ); ?>">0</span>
-					</div>
-				</div>
-
-				<div class="cqfw-stat-card is-primary">
-					<div class="cqfw-stat-icon">
-						<span class="dashicons dashicons-format-chat"></span>
-					</div>
-					<div class="cqfw-stat-info">
-						<span class="cqfw-stat-label"><?php esc_html_e( 'Unread Messages', 'chat-quote-for-woocommerce' ); ?></span>
-						<span class="cqfw-stat-value" data-target="<?php echo esc_attr( $pending ); ?>">0</span>
-					</div>
-				</div>
-				
-				<div class="cqfw-stat-card is-warning">
-					<div class="cqfw-stat-icon">
-						<span class="dashicons dashicons-cart"></span>
-					</div>
-					<div class="cqfw-stat-info">
-						<span class="cqfw-stat-label"><?php esc_html_e( 'Top Products Engaged', 'chat-quote-for-woocommerce' ); ?></span>
-						<span class="cqfw-stat-value" data-target="<?php echo esc_attr( count( $top ) ); ?>">0</span>
-					</div>
-				</div>
-			</div>
-
-			<div class="cqfw-charts-grid">
-				<div class="cqfw-chart-card">
-					<h2><?php esc_html_e( 'Engagement Overview (Last 7 Days)', 'chat-quote-for-woocommerce' ); ?></h2>
-					<div class="cqfw-chart-container">
-						<canvas id="cqfw-clicks-chart"></canvas>
-					</div>
-				</div>
-
-				<div class="cqfw-chart-card">
-					<h2><?php esc_html_e( 'Top Products', 'chat-quote-for-woocommerce' ); ?></h2>
-					<ul class="cqfw-top-products">
-						<?php if ( empty( $top ) ) : ?>
-							<li><span class="cqfw-product-name"><?php esc_html_e( 'No data yet.', 'chat-quote-for-woocommerce' ); ?></span></li>
-						<?php else : ?>
-							<?php foreach ( $top as $row ) : ?>
-								<li>
-									<span class="cqfw-product-name" title="<?php echo esc_attr( $row['product_name'] ); ?>">
-										<?php echo esc_html( $row['product_name'] ); ?>
-									</span>
-									<span class="cqfw-product-count"><?php echo esc_html( $row['clicks'] ); ?></span>
-								</li>
-							<?php endforeach; ?>
-						<?php endif; ?>
-					</ul>
-				</div>
-			</div>
-		</div>
-		<?php
+		$analytics = new TQFW_Analytics();
+		echo '<div class="wrap">';
+		echo '<h1>' . esc_html__( 'Chat Quote for WooCommerce Analytics', 'chat-quote-for-woocommerce' ) . '</h1>';
+		echo '<p>' . esc_html__( 'Summary of product, shop, and cart button clicks.', 'chat-quote-for-woocommerce' ) . '</p>';
+		echo '<table class="widefat striped"><tbody>';
+		printf( '<tr><th>%s</th><td>%s</td></tr>', esc_html__( 'Total Clicks', 'chat-quote-for-woocommerce' ), esc_html( (string) $analytics->get_total_clicks() ) );
+		printf( '<tr><th>%s</th><td>%s</td></tr>', esc_html__( 'Pending Messages', 'chat-quote-for-woocommerce' ), esc_html( (string) $analytics->get_message_count( 'pending' ) ) );
+		echo '</tbody></table>';
+		echo '</div>';
 	}
 
 	/**
@@ -301,79 +139,33 @@ class CQFW_Dashboard {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		?>
-		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Live Chat Inbox', 'chat-quote-for-woocommerce' ); ?></h1>
-			<hr class="wp-header-end" />
-			
-			<div class="cqfw-admin-inbox" id="cqfw-admin-inbox-root">
-				<!-- Sidebar / Chat list -->
-				<div class="cqfw-inbox-sidebar">
-					<div class="cqfw-inbox-search-container">
-						<span class="dashicons dashicons-search"></span>
-						<input type="search" id="cqfw-inbox-search" placeholder="<?php esc_attr_e( 'Search chats...', 'chat-quote-for-woocommerce' ); ?>" autocomplete="off" />
-					</div>
-					<div class="cqfw-inbox-list" id="cqfw-inbox-threads-list">
-						<div class="cqfw-inbox-loading"><?php esc_html_e( 'Loading conversations...', 'chat-quote-for-woocommerce' ); ?></div>
-					</div>
-				</div>
 
-				<!-- Chat area -->
-				<div class="cqfw-inbox-main" id="cqfw-inbox-main-view">
-					<!-- Default placeholder when no conversation is selected -->
-					<div class="cqfw-inbox-placeholder" id="cqfw-inbox-no-chat-selected">
-						<span class="dashicons dashicons-format-chat"></span>
-						<h3><?php esc_html_e( 'Select a Conversation', 'chat-quote-for-woocommerce' ); ?></h3>
-						<p><?php esc_html_e( 'Choose a chat from the sidebar list to see the message history and reply.', 'chat-quote-for-woocommerce' ); ?></p>
-					</div>
+		$table = new TQFW_Messages_List_Table();
+		$table->prepare_items();
 
-					<!-- Active chat pane -->
-					<div class="cqfw-inbox-chat-pane" id="cqfw-inbox-active-chat" style="display: none;">
-						<!-- Header -->
-						<div class="cqfw-chat-header">
-							<button type="button" class="cqfw-mobile-back-btn" id="cqfw-mobile-back">
-								<span class="dashicons dashicons-arrow-left-alt2"></span> <?php esc_html_e( 'Back', 'chat-quote-for-woocommerce' ); ?>
-							</button>
-							<div class="cqfw-chat-header-info">
-								<h2 id="cqfw-active-name">...</h2>
-								<div class="cqfw-active-meta">
-									<span id="cqfw-active-phone">...</span>
-									<span class="cqfw-meta-separator">&bull;</span>
-									<span id="cqfw-active-context-link">...</span>
-								</div>
-							</div>
-							<div class="cqfw-chat-header-actions">
-								<a href="#" target="_blank" rel="noopener noreferrer" class="button button-secondary cqfw-whatsapp-reply-btn" id="cqfw-whatsapp-reply-link">
-									<span class="dashicons dashicons-share"></span> <?php esc_html_e( 'Reply on WhatsApp', 'chat-quote-for-woocommerce' ); ?>
-								</a>
-								<button type="button" class="button button-link-delete cqfw-delete-thread-btn" id="cqfw-delete-thread-btn" title="<?php esc_attr_e( 'Delete conversation', 'chat-quote-for-woocommerce' ); ?>">
-									<span class="dashicons dashicons-trash"></span>
-								</button>
-							</div>
-						</div>
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view, no data mutation.
+		$view_id = isset( $_GET['view_id'] ) ? absint( wp_unslash( $_GET['view_id'] ) ) : 0;
+		$message = $view_id ? ( new TQFW_Analytics() )->get_message( $view_id ) : null;
 
-						<!-- Messages bubble scroll container -->
-						<div class="cqfw-chat-body" id="cqfw-chat-bubbles-container">
-							<!-- Loaded dynamically -->
-						</div>
+		echo '<div class="wrap">';
+		echo '<h1>' . esc_html__( 'Chat Messages', 'chat-quote-for-woocommerce' ) . '</h1>';
 
-						<!-- Reply text form -->
-						<div class="cqfw-chat-footer">
-							<form id="cqfw-admin-reply-form" novalidate>
-								<textarea id="cqfw-reply-text" rows="3" placeholder="<?php esc_attr_e( 'Type your reply here...', 'chat-quote-for-woocommerce' ); ?>" required></textarea>
-								<div class="cqfw-reply-actions">
-									<span class="cqfw-shortcut-tip"><?php esc_html_e( 'Press Enter to send', 'chat-quote-for-woocommerce' ); ?></span>
-									<button type="submit" class="button button-primary" id="cqfw-send-reply-btn">
-										<?php esc_html_e( 'Send Reply', 'chat-quote-for-woocommerce' ); ?>
-									</button>
-								</div>
-							</form>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<?php
+		if ( $message ) {
+			echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Message Details', 'chat-quote-for-woocommerce' ) . '</strong></p>';
+			echo '<p><strong>' . esc_html__( 'Name:', 'chat-quote-for-woocommerce' ) . '</strong> ' . esc_html( $message['name'] ) . '</p>';
+			echo '<p><strong>' . esc_html__( 'Phone:', 'chat-quote-for-woocommerce' ) . '</strong> ' . esc_html( $message['phone'] ) . '</p>';
+			echo '<p><strong>' . esc_html__( 'Status:', 'chat-quote-for-woocommerce' ) . '</strong> ' . esc_html( $message['status'] ) . '</p>';
+			echo '<p><strong>' . esc_html__( 'Page URL:', 'chat-quote-for-woocommerce' ) . '</strong> <a href="' . esc_url( $message['page_url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $message['page_url'] ) . '</a></p>';
+			echo '<p><strong>' . esc_html__( 'Message:', 'chat-quote-for-woocommerce' ) . '</strong><br />' . nl2br( esc_html( $message['message'] ) ) . '</p>';
+			echo '</div>';
+		}
+
+		echo '<form method="get">';
+		echo '<input type="hidden" name="page" value="tqfw-messages" />';
+		$table->search_box( __( 'Search Messages', 'chat-quote-for-woocommerce' ), 'tqfw-search' );
+		$table->display();
+		echo '</form>';
+		echo '</div>';
 	}
 
 	/**
@@ -390,7 +182,7 @@ class CQFW_Dashboard {
 		$status     = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
 		$nonce      = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 
-		if ( ! wp_verify_nonce( $nonce, 'cqfw_message_action_' . $message_id ) ) {
+		if ( ! wp_verify_nonce( $nonce, 'tqfw_message_action_' . $message_id ) ) {
 			wp_die( esc_html__( 'Invalid nonce.', 'chat-quote-for-woocommerce' ) );
 		}
 
@@ -399,8 +191,8 @@ class CQFW_Dashboard {
 			wp_die( esc_html__( 'Invalid status.', 'chat-quote-for-woocommerce' ) );
 		}
 
-		( new CQFW_Analytics() )->update_message_status( $message_id, $status );
-		wp_safe_redirect( admin_url( 'admin.php?page=cqfw-messages' ) );
+		( new TQFW_Analytics() )->update_message_status( $message_id, $status );
+		wp_safe_redirect( admin_url( 'admin.php?page=tqfw-messages' ) );
 		exit;
 	}
 
@@ -417,12 +209,12 @@ class CQFW_Dashboard {
 		$message_id = isset( $_GET['message_id'] ) ? absint( wp_unslash( $_GET['message_id'] ) ) : 0;
 		$nonce      = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 
-		if ( ! wp_verify_nonce( $nonce, 'cqfw_message_delete_' . $message_id ) ) {
+		if ( ! wp_verify_nonce( $nonce, 'tqfw_message_delete_' . $message_id ) ) {
 			wp_die( esc_html__( 'Invalid nonce.', 'chat-quote-for-woocommerce' ) );
 		}
 
-		( new CQFW_Analytics() )->delete_message( $message_id );
-		wp_safe_redirect( admin_url( 'admin.php?page=cqfw-messages' ) );
+		( new TQFW_Analytics() )->delete_message( $message_id );
+		wp_safe_redirect( admin_url( 'admin.php?page=tqfw-messages' ) );
 		exit;
 	}
 }
@@ -430,12 +222,12 @@ class CQFW_Dashboard {
 /**
  * List table for chat messages.
  */
-class CQFW_Messages_List_Table extends WP_List_Table {
+class TQFW_Messages_List_Table extends WP_List_Table {
 
 	/**
 	 * Analytics instance.
 	 *
-	 * @var CQFW_Analytics
+	 * @var TQFW_Analytics
 	 */
 	private $analytics;
 
@@ -445,13 +237,13 @@ class CQFW_Messages_List_Table extends WP_List_Table {
 	public function __construct() {
 		parent::__construct(
 			array(
-				'singular' => 'cqfw_message',
-				'plural'   => 'cqfw_messages',
+				'singular' => 'tqfw_message',
+				'plural'   => 'tqfw_messages',
 				'ajax'     => false,
 			)
 		);
 
-		$this->analytics = new CQFW_Analytics();
+		$this->analytics = new TQFW_Analytics();
 	}
 
 	/**
@@ -528,23 +320,23 @@ class CQFW_Messages_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_name( $item ) {
-		$view_url = admin_url( 'admin.php?page=cqfw-messages&view_id=' . absint( $item['id'] ) );
+		$view_url = admin_url( 'admin.php?page=tqfw-messages&view_id=' . absint( $item['id'] ) );
 
 		$actions = array(
 			'view'    => sprintf( '<a href="%s">%s</a>', esc_url( $view_url ), esc_html__( 'View', 'chat-quote-for-woocommerce' ) ),
 			'read'    => sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cqfw_update_message_status&message_id=' . absint( $item['id'] ) . '&status=read' ), 'cqfw_message_action_' . absint( $item['id'] ) ) ),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tqfw_update_message_status&message_id=' . absint( $item['id'] ) . '&status=read' ), 'tqfw_message_action_' . absint( $item['id'] ) ) ),
 				esc_html__( 'Mark Read', 'chat-quote-for-woocommerce' )
 			),
 			'replied' => sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cqfw_update_message_status&message_id=' . absint( $item['id'] ) . '&status=replied' ), 'cqfw_message_action_' . absint( $item['id'] ) ) ),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tqfw_update_message_status&message_id=' . absint( $item['id'] ) . '&status=replied' ), 'tqfw_message_action_' . absint( $item['id'] ) ) ),
 				esc_html__( 'Mark Replied', 'chat-quote-for-woocommerce' )
 			),
 			'delete'  => sprintf(
 				'<a class="submitdelete" href="%s" onclick="return confirm(\'%s\');">%s</a>',
-				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cqfw_delete_message&message_id=' . absint( $item['id'] ) ), 'cqfw_message_delete_' . absint( $item['id'] ) ) ),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tqfw_delete_message&message_id=' . absint( $item['id'] ) ), 'tqfw_message_delete_' . absint( $item['id'] ) ) ),
 				esc_js( __( 'Delete this message?', 'chat-quote-for-woocommerce' ) ),
 				esc_html__( 'Delete', 'chat-quote-for-woocommerce' )
 			),

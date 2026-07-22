@@ -3,7 +3,7 @@
  * Plugin Name: Chat Quote for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/chat-quote-for-woocommerce/
  * Description: WooCommerce chat and WhatsApp quote buttons with a native on-site messenger widget.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Prokash Sarker
  * Author URI: https://profiles.wordpress.org/prokashsarker2026/
  * Text Domain: chat-quote-for-woocommerce
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CQFW_VERSION', '1.1.0' );
+define( 'CQFW_VERSION', '1.1.1' );
 define( 'CQFW_FILE', __FILE__ );
 define( 'CQFW_BASENAME', plugin_basename( __FILE__ ) );
 define( 'CQFW_PATH', plugin_dir_path( __FILE__ ) );
@@ -44,6 +44,8 @@ register_activation_hook( __FILE__, array( 'CQFW_Installer', 'activate' ) );
  * Load the plugin after WordPress is ready.
  */
 function cqfw_bootstrap_plugin() {
+	load_plugin_textdomain( 'chat-quote-for-woocommerce', false, dirname( CQFW_BASENAME ) . '/languages' );
+	
 	$loader = new CQFW_Loader();
 	$loader->register_hooks();
 
