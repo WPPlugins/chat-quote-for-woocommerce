@@ -1,11 +1,10 @@
-=== Chat Quote for WooCommerce – Instant Chat & Order Quote Widget ===
-Contributors: prokashsarker2026
+=== Chat Quote for WooCommerce ===
+Contributors: prokashsarker2026, freemius
 Tags: customer support, whatsapp chat, whatsapp order, woocommerce, woocommerce quote
 Requires at least: 6.1
-Requires Plugins: woocommerce
-Tested up to: 7.0.2
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,129 +12,177 @@ Add "Order on WhatsApp" buttons and a built-in live chat widget to your WooComme
 
 == Description ==
 
-**Chat Quote for WooCommerce** is the ultimate lightweight communication plugin designed to skyrocket your conversion rates. It seamlessly integrates a powerful on-site live chat and a direct-to-WhatsApp messaging system into your WooCommerce store, making it easier than ever for customers to request quotes, ask pre-sale questions, and finalize orders via WhatsApp.
+**Chat Quote for WooCommerce** is a lightweight WooCommerce plugin for on-site chat and WhatsApp quotes. Customers can request quotes, ask pre-sale questions, and start orders via WhatsApp — while every Free feature keeps working without a license.
 
-With our plugin, when a customer sends a message from a product page, the **product name, price, SKU, and link** are automatically attached to their message. You will know exactly what they want to buy the second they message you!
+When a customer messages from a product page, the **product name, price, SKU, and link** can be attached automatically so you know what they want right away.
 
-= 🚀 Why choose Chat Quote for WooCommerce? =
+= Why choose Chat Quote for WooCommerce? =
 
-* **Order on WhatsApp:** Add a beautiful "Order on WhatsApp" or "Get a Quote" button right below your Add to Cart button.
-* **Automatic Product Context:** When a user clicks the WhatsApp button on a product page, the plugin automatically drafts a message containing the **Product Name, Price, SKU, and URL**. No more asking "Which product are you talking about?"!
-* **Built-in Live Chat Widget:** Engage customers with a fast, AJAX-powered floating chat widget. Messages are stored in your WordPress database so you never miss a lead.
-* **Full Cart Support:** Customers can share their **entire WooCommerce cart** via WhatsApp in a single click — including every product, price, quantity, and SKU.
-* **Analytics Dashboard:** Track button clicks, view top-performing products, monitor 7-day click trends, and keep an eye on pending messages — all from a dedicated analytics screen inside your WordPress admin.
-* **Fully Customizable Buttons:** Change button colors, text, border radius, hover effects, and even upload custom icons for product, shop, floating, and cart buttons.
-* **Flexible Button Placement:** Choose to display the WhatsApp button before the Add to Cart button, after it, or in the product meta area.
-* **WhatsApp Fallback Number:** Set a primary and a fallback WhatsApp number so messages always reach your team.
-* **Auto-Redirect to WhatsApp:** Optionally redirect customers straight to WhatsApp after they submit a chat message on your website.
-* **Customizable Message Template:** Personalize the default WhatsApp message using variables like `{product_name}`, `{product_price}`, `{product_sku}`, `{product_qty}`, and `{product_url}`.
-* **Mobile-Friendly Design:** The chat widget and all buttons are fully responsive and look great on every screen size.
-* **Lightweight & Fast:** Zero bloat — only loads assets on pages where they are needed.
-* **🌍 Translation Ready (10 Languages):** Fully translated into Bengali, Hindi, Spanish, French, German, Arabic, Portuguese, Turkish, Japanese, and Chinese.
-* **WordPress Playground Ready:** Test the plugin instantly with our Live Preview blueprint. No installation required.
+* **Order on WhatsApp:** Add an "Order on WhatsApp" or "Get a Quote" button near Add to Cart.
+* **Automatic Product Context:** Product name, price, SKU, and URL can be drafted into the WhatsApp message.
+* **Built-in Live Chat Widget:** AJAX-powered floating chat; messages are stored in your WordPress database.
+* **Same open experience on mobile:** Floating chat opens as a corner card on phones — matching desktop (not a different locked flow).
+* **Instant email alerts:** Optional admin email when customers chat or request a quote — request-driven, no WP-Cron required.
+* **Full Cart Support:** Share the **entire WooCommerce cart** via WhatsApp in one click.
+* **Shop & Product CTAs:** Configurable shop/archive and product buttons with Free style presets.
+* **Display rules (Free):** Show or hide by post type, page/category rules, and device (desktop/mobile).
+* **Greetings (Free):** Greeting templates for a polished first impression.
+* **Basic tracking (Free):** Google Analytics, Facebook Pixel, and webhook hooks for click events.
+* **Analytics Dashboard:** Button clicks, top products, trends, and pending messages.
+* **Customizable Buttons:** Colors, text, radius, icons for product, shop, floating, and cart.
+* **Flexible Placement:** Before Add to Cart, after it, or in product meta.
+* **WhatsApp Fallback Number:** Primary and backup numbers so messages still reach your team.
+* **Auto-Redirect to WhatsApp:** Optionally open WhatsApp after an on-site chat submit.
+* **Message Template Variables:** `{product_name}`, `{product_price}`, `{product_sku}`, `{product_qty}`, `{product_url}`.
+* **Mobile-Friendly & Lightweight:** Assets load only where needed.
+* **Translation Ready (10 Languages):** Bengali, Hindi, Spanish, French, German, Arabic, Portuguese, Turkish, Japanese, and Chinese.
+* **WordPress Playground Ready:** Live Preview blueprint — no install required.
 
-= 🔧 Where do buttons appear? =
+= Free vs Pro (optional upgrade) =
 
-* ✅ Single Product Pages — "Chat on WhatsApp" button
-* ✅ Shop / Archive Pages — "Request Quote" button on each product card
-* ✅ Cart Page — "Send Cart to WhatsApp" button after cart totals
-* ✅ All Pages — Floating chat button (bottom-right corner)
+Every Free feature works without payment. Pro is an **optional separate package** (distributed via Freemius). Pro code is **not locked inside** the WordPress.org Free build (Guideline 5 — no trialware).
 
-= 💬 On-Site Chat Widget =
+**Included in Free:** WhatsApp number & templates, Web WhatsApp, shortcodes, product/shop/cart/floating CTAs, Free style presets (chat Style 1–2, shop stack layouts), fixed position, display rules, greeting templates, basic GA/Pixel/webhooks, inbox, quotes, reports, and optional instant email notify.
 
-The floating chat widget provides a professional live chat experience right on your store:
+**Available in Pro:** Multi-agent, business hours, offline/random numbers, time/scroll/click triggers, country & login rules, notification badge, custom image button, absolute position, shop side-by-side & custom builder, Google Ads conversion, advanced tracking variables, checkout WhatsApp, quote custom fields/attachments, Quotes → Order, PDF/print, and CSV export.
 
-* Customers enter their **name**, **phone number**, and **message**
-* Product details are auto-attached when chatting from a product page
-* After sending, customers can choose to **continue on website chat** or **switch to WhatsApp**
-* All messages are saved with status tracking: Pending → Read → Replied
+Compare inside the plugin: **Chat Quote → Go Pro**. Checkout (if you choose Pro) is handled by Freemius in the dashboard.
 
-= 📊 Admin Dashboard Features =
+= Where do buttons appear? =
 
-* **Chat Messages** — View, search, and manage all customer inquiries with status tracking
-* **Analytics** — Total clicks, top 10 products by engagement, 7-day click trends
-* **WP Dashboard Widget** — Quick snapshot of click stats and unread messages right on your WordPress dashboard
-* **Settings Panel** — Full control over WhatsApp numbers, button styles, chat widget behavior, and message templates
+* Single Product Pages - "Chat on WhatsApp" button
+* Shop / Archive Pages - Quote / Buy via WhatsApp on product cards
+* Cart Page - "Send Cart to WhatsApp" after cart totals
+* All Pages - Floating chat button (when enabled)
 
-= 🔌 Plugin Compatibility =
+= Custom Quote Form Shortcode =
+
+Place a standalone "Request a Quote" form on any page:
+`[cqfw_quote_form]`
+
+Optional product link for the Quotes dashboard:
+`[cqfw_quote_form product_id="123"]`
+
+Submissions appear under **Chat Quote → Quotes**.
+
+= On-Site Chat Widget =
+
+* Customers can enter **name**, **phone**, and **message**
+* Product details can be attached from product pages
+* After sending, continue on-site or switch to WhatsApp
+* Messages use status tracking: Pending → Read → Replied
+* Opens as a floating card on desktop and mobile
+
+= Admin Dashboard Features =
+
+* **Setup** - WhatsApp numbers, templates, and core options
+* **Chat Bubble** - Settings (display, greetings, tracking) + Look & Style (appearance)
+* **Buy Buttons** - Product, shop, cart, and floating CTA toggles
+* **Inbox** - Search and manage customer chat (fullscreen mode available)
+* **Quotes** - Quote request list and status
+* **Reports** - Clicks, top products, trends
+* **Go Pro** - Free vs Pro comparison (Free installs) or **Extra Pro tools** when licensed
+* **Help** - Short setup guide
+* **WP Dashboard Widget** - Quick click and unread snapshot
+
+= Plugin Compatibility =
 
 * Works with any WooCommerce-compatible theme
 * Compatible with WordPress Multisite
-* Clean uninstall — removes all settings and data on deletion
+* Clean uninstall - removes plugin settings and data on deletion
+* Shared-hosting friendly: core alerts do not depend on WP-Cron
 
 == Installation ==
 
-1. Go to **Plugins → Add New** in your WordPress admin dashboard.
+1. Go to **Plugins → Add New** in your WordPress admin.
 2. Search for **"Chat Quote for WooCommerce"** and click **Install Now**.
-3. Click **Activate** to enable the plugin.
-4. Navigate to **Chat Quote → Settings** in the admin sidebar.
-5. Enter your **WhatsApp phone number** (with country code, e.g., `+1234567890`).
-6. Toggle the buttons and chat widget on or off for product, shop, cart, and floating positions.
-7. Customize button colors, icons, and message templates to match your brand.
-8. Save your settings — you're all set!
+3. Click **Activate**.
+4. Open **Chat Quote → Setup**.
+5. Enter your **WhatsApp phone number** (country code, e.g. digits only `1234567890`).
+6. Enable product, shop, cart, and/or floating buttons under **Buy Buttons** and **Chat Bubble**.
+7. Optional: open **Chat Bubble → Look & Style** to customize appearance, then save.
 
 = Manual Installation =
 
-1. Download the plugin ZIP file from WordPress.org.
-2. Go to **Plugins → Add New → Upload Plugin** in your WordPress admin.
-3. Upload the ZIP file and click **Install Now**.
-4. Activate the plugin and configure settings under **Chat Quote → Settings**.
+1. Download the ZIP from WordPress.org.
+2. Go to **Plugins → Add New → Upload Plugin**.
+3. Upload, install, activate, then configure under **Chat Quote → Setup**.
 
 == Frequently Asked Questions ==
 
 = Does this plugin require WooCommerce? =
-Yes, WooCommerce must be installed and active. The plugin will display a friendly admin notice if WooCommerce is not detected.
+No. Floating chat and support messaging work without WooCommerce. Install and activate WooCommerce when you want product, shop, and cart WhatsApp buttons.
 
 = What WhatsApp number format should I use? =
-Use the full international number format without any spaces, dashes, or plus signs. For example: `1234567890` for a US number. The plugin strips non-digit characters automatically.
+Use the full international number without spaces, dashes, or plus signs (e.g. `1234567890`). Non-digits are stripped automatically.
 
 = Can I use this plugin without WhatsApp? =
-Yes! The on-site live chat widget works independently. You can disable WhatsApp buttons and use only the website chat feature to receive messages directly in your WordPress admin.
+Yes. The on-site chat widget works on its own. You can disable WhatsApp buttons and use website chat only.
 
 = Does it support WhatsApp? =
-Absolutely. WhatsApp is a core feature. The plugin creates deep links using `wa.me` that open WhatsApp on both desktop and mobile devices.
+Yes. The plugin uses `wa.me` deep links for desktop and mobile WhatsApp.
 
 = Will the WhatsApp message include product details? =
-Yes. When a customer clicks the WhatsApp button from a product or cart page, the message automatically includes the product name, price, SKU, quantity, and URL.
+Yes, when started from a product or cart context the template can include name, price, SKU, quantity, and URL.
 
 = Can I customize the WhatsApp message? =
-Yes. Go to **Chat Quote → Settings** and edit the **Default Message Template**. You can use these variables: `{product_name}`, `{product_price}`, `{product_sku}`, `{product_qty}`, `{product_url}`.
+Yes. **Chat Quote → Setup → Message customers send on WhatsApp**. Variables: `{product_name}`, `{product_price}`, `{product_sku}`, `{product_qty}`, `{product_url}`.
 
 = Where are chat messages stored? =
-Messages are stored securely in a custom database table (`wp_tqfw_chat_messages`) within your WordPress database. You can view and manage them from **Chat Quote → Chat Messages** in the admin panel.
+In a custom table (`wp_cqfw_chat_messages`) in your WordPress database. Manage them under **Chat Quote → Inbox**.
 
 = Are messages stored? =
-Yes, messages are stored in a custom database table with full CRUD support. You can view, search, mark as read/replied, and delete messages.
+Yes, with status tracking. You can view, search, mark read/replied, and delete.
+
+= Is Pro required? =
+No. Free features never expire or get locked. Pro is an optional separate package if you need multi-agent, hours, advanced triggers, Ads conversion, checkout WhatsApp, or quote→order tools. See **Chat Quote → Go Pro**.
 
 = Can I customize button colors and icons? =
-Yes. The settings panel lets you change the button background color, text color, border color, hover color, border radius, and upload custom icons for product, shop, floating, and cart buttons.
+Yes, under **Chat Bubble → Look & Style** and related Buy Button settings.
+
+= How do I get email when a customer chats? =
+Enable email notify under **Chat Bubble → Settings**. Alerts send on the next visitor request (no cron). You can set an hourly cap for shared hosting.
+
+= How do I change the currency? =
+The plugin uses your store currency (**WooCommerce → Settings → General → Currency options**).
 
 = Is it performance friendly? =
-Very much so. The plugin only loads CSS and JavaScript on pages where buttons or the chat widget are actually active. It uses efficient AJAX calls and object caching for database queries.
+Yes. CSS/JS load only where buttons or the widget are active. AJAX and caching are used for queries.
 
 = Does the plugin work on mobile? =
-Yes. The chat widget and all buttons are fully responsive and optimized for mobile devices.
+Yes. The floating chat opens the same way on mobile as on desktop (corner floating card). Buttons are responsive.
 
 = Does it work with any WooCommerce theme? =
-Yes. The plugin is designed to work with any properly coded WooCommerce theme.
+Yes, with properly coded WooCommerce themes.
 
 = Does it support WordPress Multisite? =
-Yes. The plugin includes full multisite support including per-site settings and clean uninstall across all network sites.
+Yes, including per-site settings and clean network uninstall.
 
 = Is there a live demo? =
-Yes! Click the **Live Preview** button on the plugin page to test it instantly using WordPress Playground — no installation needed.
+Yes. Use **Live Preview** on the plugin page (WordPress Playground).
 
-== Screenshots ==
-
-1. WhatsApp "Chat on WhatsApp" button on a single product page — appears right below the Add to Cart button
-2. Floating chat widget with name, phone, and message fields — works on every page
-3. Admin Chat Messages dashboard — view, search, and manage all customer inquiries
-4. Plugin Settings panel — configure WhatsApp numbers, button styles, and chat widget behavior
-5. Analytics overview — total clicks, top products, and 7-day click trends
-6. Shop page with "Request Quote" button on each product card
-7. Cart page "Send Cart to WhatsApp" button — sends full cart details
+ 
 
 == Changelog ==
+
+= 1.2.0 =
+* Added: Organized Free global widget controls vs Pro-only panels (single-source settings)
+* Added: Go Pro admin page with Free vs Pro matrix (WordPress.org-safe upsell)
+* Added: Shop CTA style presets; Pro side-by-side / custom layouts ship only in the premium package
+* Added: Display rules, greetings, and basic GA / Pixel / webhook tracking (Free)
+* Added: Instant admin email notify (request-driven, optional hourly cap, no WP-Cron)
+* Added: Pro package hooks for triggers, multi-agent, hours, Ads, country/login rules, checkout WhatsApp
+* Improved: Chat Bubble Settings + Look & Style tabs (merged styles UX)
+* Improved: Inbox fullscreen mode for message management
+* Improved: Mobile floating chat opens like desktop (floating card + backdrop)
+* Improved: Freemius free/premium separation (`is__premium_only`, `@fs_premium_only /includes/pro/`)
+* Improved: Admin navigation labels (Setup, Chat Bubble, Buy Buttons, Go Pro / Extra Pro tools)
+* Fixed: Guideline 5 — shop side-by-side no longer locked inside the Free build (stripped via Freemius)
+* Fixed: Output escaping for shop CTA buttons and settings fields (`wp_kses` / `esc_attr`)
+* Fixed: Free settings save no longer wiping Pro options
+* Fixed: Hosting-safe paths (upload validation, email queue, prepared SQL ignores)
+* Fixed: Readme table name and FAQ wording
+* Updated: Tested up to WordPress 7.1
 
 = 1.1.1 =
 * Improved: SEO-optimized tags for better plugin discoverability
@@ -159,6 +206,9 @@ Yes! Click the **Live Preview** button on the plugin page to test it instantly u
 * Added clean uninstall with multisite support
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Free/Pro packaging (Guideline 5), Chat Bubble UX, mobile chat parity, instant email alerts, and Go Pro compare page. Recommended update.
 
 = 1.1.1 =
 Improved plugin description, SEO tags, and documentation. No breaking changes. Recommended update for all users.
