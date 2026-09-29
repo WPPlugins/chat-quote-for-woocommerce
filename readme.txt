@@ -1,10 +1,10 @@
-=== Chat Quote for WooCommerce ===
+=== Chat Quote for WooCommerce – Instant Chat & Order Quote Widget ===
 Contributors: prokashsarker2026, freemius
 Tags: customer support, whatsapp chat, whatsapp order, woocommerce, woocommerce quote
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,12 @@ Yes. Use **Live Preview** on the plugin page (WordPress Playground).
 
 == Changelog ==
 
+= 1.2.1 =
+* Improved: Admin setup UX — country dial picker for WhatsApp numbers, floating save toasts, checklist progress animation
+* Improved: Live preview matches selected launcher style; sticky save bar
+* Improved: Support chat works without WooCommerce (shop features unlock when WC is active)
+* Fixed: Freemius pricing AJAX UTF-8 BOM / encoding issues
+
 = 1.2.0 =
 * Added: Organized Free global widget controls vs Pro-only panels (single-source settings)
 * Added: Go Pro admin page with Free vs Pro matrix (WordPress.org-safe upsell)
@@ -206,6 +212,9 @@ Yes. Use **Live Preview** on the plugin page (WordPress Playground).
 * Added clean uninstall with multisite support
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Admin setup UX polish (phone dial picker, toasts, checklist), live preview style sync, and soft WooCommerce dependency. Recommended update.
 
 = 1.2.0 =
 Free/Pro packaging (Guideline 5), Chat Bubble UX, mobile chat parity, instant email alerts, and Go Pro compare page. Recommended update.
