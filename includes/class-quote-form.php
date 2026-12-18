@@ -209,6 +209,12 @@ class CQFW_Quote_Form {
 		 */
 		do_action( 'cqfw_before_process_quote_submission' );
 
+
+		// Free honeypot: the hidden field is rendered by the form, so bots that fill every input are dropped.
+		if ( ! empty( $_POST['cqfw_hp_check'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Spam submission detected.', 'chat-quote-for-woocommerce' ) ) );
+		}
+
 		$name     = isset( $_POST['customer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_name'] ) ) : '';
 		$email    = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$phone    = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
@@ -217,7 +223,7 @@ class CQFW_Quote_Form {
 		$message  = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 		$product_id = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
 
-		if ( empty( $name ) || empty( $email ) || empty( $phone ) || empty( $message ) ) {
+		if ( empty( $name ) || empty( $email ) || ! is_email( $email ) || empty( $phone ) || empty( $message ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please fill out all required fields.', 'chat-quote-for-woocommerce' ) ) );
 		}
 

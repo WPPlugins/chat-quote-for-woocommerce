@@ -319,8 +319,12 @@ class CQFW_Dashboard {
 					</button>
 				</div>
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
-				<?php $export_url = wp_nonce_url( admin_url( 'admin.php?cqfw_action=export_csv&type=messages' ), 'cqfw_export_nonce', 'nonce' ); ?>
-				<a href="<?php echo esc_url( $export_url ); ?>" class="button button-secondary"><?php esc_html_e( 'Export messages (CSV)', 'chat-quote-for-woocommerce' ); ?></a>
+				<?php if ( class_exists( 'CQFW_Pro_Export' ) && function_exists( 'cqfw_can_use_pro' ) && cqfw_can_use_pro() ) : ?>
+					<?php $export_url = wp_nonce_url( admin_url( 'admin.php?cqfw_action=export_csv&type=messages' ), 'cqfw_export_nonce', 'nonce' ); ?>
+					<a href="<?php echo esc_url( $export_url ); ?>" class="button button-secondary"><?php esc_html_e( 'Export messages (CSV)', 'chat-quote-for-woocommerce' ); ?></a>
+				<?php else : ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=cqfw-go-pro' ) ); ?>" class="button button-secondary"><?php esc_html_e( 'Export messages (CSV) — Pro', 'chat-quote-for-woocommerce' ); ?></a>
+				<?php endif; ?>
 			<?php endif; ?>
 			</div>
 			<div class="cqfw-admin-inbox" id="cqfw-admin-inbox-root">

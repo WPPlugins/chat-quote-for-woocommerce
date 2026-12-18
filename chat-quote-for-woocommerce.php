@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: Chat Quote for WooCommerce – Instant Chat & Order Quote Widget
- * Plugin URI: https://wordpress.org/plugins/chat-quote-for-woocommerce/
+ * Plugin Name: Chat Quote for WooCommerce – Request a Quote, Product Inquiry & Order Chat Button
+ * Plugin URI: https://nexurasecurity.com/chat-quote/
  * Description: WhatsApp chat and quote buttons for WordPress — floating support works without WooCommerce; shop buttons unlock when WooCommerce is active.
- * Version: 1.2.3
+ * Version: 1.3.0
  * Author: Prokash Sarker
  * Author URI: https://profiles.wordpress.org/prokashsarker2026/
  * Text Domain: chat-quote-for-woocommerce
@@ -12,6 +12,7 @@
  * Requires at least: 6.1
  * Requires PHP: 7.4
  * WC requires at least: 8.0
+ * WC tested up to: 11.3
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -22,6 +23,10 @@ if ( !defined( 'ABSPATH' ) ) {
 }
 if ( function_exists( 'cqfw_fs' ) ) {
     cqfw_fs()->set_basename( false, __FILE__ );
+    // Free + Premium loaded in the same request (e.g. activating Pro while Free is active):
+    // Freemius deactivates the other copy — stop here so functions/classes/constants
+    // below are not declared twice (fatal "Cannot redeclare").
+    return;
 } else {
     if ( !function_exists( 'cqfw_fs' ) ) {
         // Create a helper function for easy SDK access.
@@ -40,6 +45,10 @@ if ( function_exists( 'cqfw_fs' ) ) {
                     'has_addons'       => false,
                     'has_paid_plans'   => true,
                     'is_org_compliant' => true,
+                    'trial'            => array(
+                        'days'               => 7,
+                        'is_require_payment' => false,
+                    ),
                     'menu'             => array(
                         'slug'    => 'cqfw-settings',
                         'contact' => true,
@@ -63,97 +72,109 @@ if ( function_exists( 'cqfw_fs' ) ) {
         add_action( 'admin_head', 'cqfw_fs_admin_sdk_page_styles' );
     }
 }
-/**
- * Minimal CSS for Freemius SDK admin pages so pricing React app has room to render.
- *
- * @return void
- */
-function cqfw_fs_admin_sdk_page_styles() {
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page check.
-    $page = ( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
-    if ( !$page || !preg_match( '/^cqfw-settings-(pricing|account|contact|affiliation|addons)$/', $page ) ) {
-        return;
+if ( !function_exists( 'cqfw_fs_admin_sdk_page_styles' ) ) {
+    /**
+     * Minimal CSS for Freemius SDK admin pages so pricing React app has room to render.
+     *
+     * @return void
+     */
+    function cqfw_fs_admin_sdk_page_styles() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page check.
+        $page = ( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
+        if ( !$page || !preg_match( '/^cqfw-settings-(pricing|account|contact|affiliation|addons)$/', $page ) ) {
+            return;
+        }
+        echo '<style id="cqfw-fs-sdk-page">
+			#fs_pricing.wrap,#fs_pricing_wrapper{min-height:520px;width:100%;max-width:100%;box-sizing:border-box;}
+			#fs_pricing.wrap{margin:12px 20px 24px 0;}
+		</style>';
     }
-    echo '<style id="cqfw-fs-sdk-page">
-		#fs_pricing.wrap,#fs_pricing_wrapper{min-height:520px;width:100%;max-width:100%;box-sizing:border-box;}
-		#fs_pricing.wrap{margin:12px 20px 24px 0;}
-	</style>';
-}
 
-/**
- * Freemius uninstall cleanup callback.
- */
-function cqfw_fs_uninstall_cleanup() {
-    delete_option( 'cqfw_settings' );
-    delete_option( 'cqfw_version' );
-    delete_option( 'wcq_settings' );
-    delete_option( 'wcq_version' );
-    delete_option( 'cqfw_custom_form_fields' );
-    delete_option( 'cqfw_business_hours_schedule' );
-    delete_option( 'cqfw_whatsapp_agents' );
-    delete_option( 'cqfw_pending_email_queue' );
-    delete_option( 'cqfw_widget_controls' );
-    if ( is_multisite() ) {
-        $cqfw_sites = get_sites( array(
-            'network_id' => get_current_network_id(),
-        ) );
-        foreach ( $cqfw_sites as $cqfw_site ) {
-            switch_to_blog( $cqfw_site->blog_id );
-            delete_option( 'cqfw_settings' );
-            delete_option( 'cqfw_version' );
-            delete_option( 'wcq_settings' );
-            delete_option( 'wcq_version' );
-            delete_option( 'cqfw_custom_form_fields' );
-            delete_option( 'cqfw_business_hours_schedule' );
-            delete_option( 'cqfw_whatsapp_agents' );
-            delete_option( 'cqfw_pending_email_queue' );
-            delete_option( 'cqfw_widget_controls' );
-            restore_current_blog();
+}
+if ( !function_exists( 'cqfw_fs_uninstall_cleanup' ) ) {
+    /**
+     * Freemius uninstall cleanup callback.
+     */
+    function cqfw_fs_uninstall_cleanup() {
+        delete_option( 'cqfw_settings' );
+        delete_option( 'cqfw_version' );
+        delete_option( 'wcq_settings' );
+        delete_option( 'wcq_version' );
+        delete_option( 'cqfw_custom_form_fields' );
+        delete_option( 'cqfw_business_hours_schedule' );
+        delete_option( 'cqfw_whatsapp_agents' );
+        delete_option( 'cqfw_pending_email_queue' );
+        delete_option( 'cqfw_widget_controls' );
+        if ( is_multisite() ) {
+            $cqfw_sites = get_sites( array(
+                'network_id' => get_current_network_id(),
+            ) );
+            foreach ( $cqfw_sites as $cqfw_site ) {
+                switch_to_blog( $cqfw_site->blog_id );
+                delete_option( 'cqfw_settings' );
+                delete_option( 'cqfw_version' );
+                delete_option( 'wcq_settings' );
+                delete_option( 'wcq_version' );
+                delete_option( 'cqfw_custom_form_fields' );
+                delete_option( 'cqfw_business_hours_schedule' );
+                delete_option( 'cqfw_whatsapp_agents' );
+                delete_option( 'cqfw_pending_email_queue' );
+                delete_option( 'cqfw_widget_controls' );
+                restore_current_blog();
+            }
         }
     }
-}
 
-/**
- * Whether the current install can run Pro features (valid license / trial).
- * Runtime gate for the premium package only. Free WordPress.org builds have
- * Pro code stripped by Freemius — do not use this to lock code that ships in free.
- *
- * @return bool
- */
-function cqfw_can_use_pro() {
-    return function_exists( 'cqfw_fs' ) && cqfw_fs()->can_use_premium_code();
 }
+if ( !function_exists( 'cqfw_can_use_pro' ) ) {
+    /**
+     * Whether the current install can run Pro features (valid license / trial).
+     * Runtime gate for the premium package only. Free WordPress.org builds have
+     * Pro code stripped by Freemius — do not use this to lock code that ships in free.
+     *
+     * @return bool
+     */
+    function cqfw_can_use_pro() {
+        return function_exists( 'cqfw_fs' ) && cqfw_fs()->can_use_premium_code();
+    }
 
-/**
- * Whether this build includes premium-only code (premium ZIP from Freemius).
- * Freemius strips blocks wrapped with is__premium_only() from the free ZIP.
- *
- * @return bool
- */
-function cqfw_is_premium_build() {
-    return function_exists( 'cqfw_fs' ) && cqfw_fs()->is__premium_only();
 }
+if ( !function_exists( 'cqfw_is_premium_build' ) ) {
+    /**
+     * Whether this build includes premium-only code (premium ZIP from Freemius).
+     * Freemius strips blocks wrapped with is__premium_only() from the free ZIP.
+     *
+     * @return bool
+     */
+    function cqfw_is_premium_build() {
+        return function_exists( 'cqfw_fs' ) && cqfw_fs()->is__premium_only();
+    }
 
-/**
- * Whether WooCommerce is active.
- *
- * @return bool
- */
-function cqfw_woocommerce_active() {
-    return class_exists( 'WooCommerce' );
 }
+if ( !function_exists( 'cqfw_woocommerce_active' ) ) {
+    /**
+     * Whether WooCommerce is active.
+     *
+     * @return bool
+     */
+    function cqfw_woocommerce_active() {
+        return class_exists( 'WooCommerce' );
+    }
 
-/**
- * Admin capability: WooCommerce shops use manage_woocommerce; without WC use manage_options
- * so floating chat / support settings stay available.
- *
- * @return string
- */
-function cqfw_get_admin_capability() {
-    return ( cqfw_woocommerce_active() ? 'manage_woocommerce' : 'manage_options' );
 }
+if ( !function_exists( 'cqfw_get_admin_capability' ) ) {
+    /**
+     * Admin capability: WooCommerce shops use manage_woocommerce; without WC use manage_options
+     * so floating chat / support settings stay available.
+     *
+     * @return string
+     */
+    function cqfw_get_admin_capability() {
+        return ( cqfw_woocommerce_active() ? 'manage_woocommerce' : 'manage_options' );
+    }
 
-define( 'CQFW_VERSION', '1.2.3' );
+}
+define( 'CQFW_VERSION', '1.3.0' );
 define( 'CQFW_FILE', __FILE__ );
 define( 'CQFW_BASENAME', plugin_basename( __FILE__ ) );
 define( 'CQFW_PATH', plugin_dir_path( __FILE__ ) );
@@ -179,38 +200,80 @@ if ( function_exists( 'cqfw_fs' ) && cqfw_fs()->is__premium_only() ) {
     }
 }
 register_activation_hook( __FILE__, array('CQFW_Installer', 'activate') );
-/**
- * Load the plugin after WordPress is ready.
- */
-function cqfw_bootstrap_plugin() {
-    $loader = new CQFW_Loader();
-    $loader->register_hooks();
-    // Run DB/schema migration when plugin version increases.
-    $installed_version = get_option( 'cqfw_version', '0' );
-    if ( version_compare( (string) $installed_version, CQFW_VERSION, '<' ) ) {
-        CQFW_Installer::activate();
+if ( !function_exists( 'cqfw_declare_woocommerce_compatibility' ) ) {
+    /**
+     * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS)
+     * and Cart/Checkout blocks. The plugin stores its data in its own tables and only
+     * uses product meta, never order post meta, so both are safe.
+     */
+    function cqfw_declare_woocommerce_compatibility() {
+        if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
+        }
     }
-}
 
+}
+add_action( 'before_woocommerce_init', 'cqfw_declare_woocommerce_compatibility' );
+if ( !function_exists( 'cqfw_plugin_row_meta' ) ) {
+    /**
+     * Documentation and pricing links under the plugin on the Plugins screen.
+     *
+     * @param array<int|string,string> $links Existing links.
+     * @param string                   $file  Plugin basename.
+     * @return array<int|string,string>
+     */
+    function cqfw_plugin_row_meta(  $links, $file  ) {
+        if ( CQFW_BASENAME === $file ) {
+            $links[] = '<a href="https://nexurasecurity.com/chat-quote/docs" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Documentation', 'chat-quote-for-woocommerce' ) . '</a>';
+            $links[] = '<a href="https://nexurasecurity.com/chat-quote/#pricing" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Free vs Pro & pricing', 'chat-quote-for-woocommerce' ) . '</a>';
+        }
+        return $links;
+    }
+
+}
+add_filter(
+    'plugin_row_meta',
+    'cqfw_plugin_row_meta',
+    10,
+    2
+);
+if ( !function_exists( 'cqfw_bootstrap_plugin' ) ) {
+    /**
+     * Load the plugin after WordPress is ready.
+     */
+    function cqfw_bootstrap_plugin() {
+        $loader = new CQFW_Loader();
+        $loader->register_hooks();
+        // Run DB/schema migration when plugin version increases.
+        $installed_version = get_option( 'cqfw_version', '0' );
+        if ( version_compare( (string) $installed_version, CQFW_VERSION, '<' ) ) {
+            CQFW_Installer::activate();
+        }
+    }
+
+}
 add_action( 'plugins_loaded', 'cqfw_bootstrap_plugin' );
-/**
- * Soft notice when WooCommerce is missing — core support chat still works.
- */
-function cqfw_admin_notice_missing_woocommerce() {
-    if ( !current_user_can( 'activate_plugins' ) || cqfw_woocommerce_active() ) {
-        return;
+if ( !function_exists( 'cqfw_admin_notice_missing_woocommerce' ) ) {
+    /**
+     * Soft notice when WooCommerce is missing — core support chat still works.
+     */
+    function cqfw_admin_notice_missing_woocommerce() {
+        if ( !current_user_can( 'activate_plugins' ) || cqfw_woocommerce_active() ) {
+            return;
+        }
+        // Only on Chat Quote screens (avoid nagging the whole admin).
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $page = ( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
+        if ( !$page || 0 !== strpos( $page, 'cqfw-' ) ) {
+            return;
+        }
+        $install_url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=woocommerce' ), 'install-plugin_woocommerce' );
+        echo '<div class="notice notice-info is-dismissible"><p>';
+        echo esc_html__( 'Floating chat and support messaging work without WooCommerce. Install WooCommerce to enable product, shop, and cart WhatsApp buttons.', 'chat-quote-for-woocommerce' );
+        echo ' <a href="' . esc_url( $install_url ) . '">' . esc_html__( 'Install WooCommerce', 'chat-quote-for-woocommerce' ) . '</a>';
+        echo '</p></div>';
     }
-    // Only on Chat Quote screens (avoid nagging the whole admin).
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    $page = ( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
-    if ( !$page || 0 !== strpos( $page, 'cqfw-' ) ) {
-        return;
-    }
-    $install_url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=woocommerce' ), 'install-plugin_woocommerce' );
-    echo '<div class="notice notice-info is-dismissible"><p>';
-    echo esc_html__( 'Floating chat and support messaging work without WooCommerce. Install WooCommerce to enable product, shop, and cart WhatsApp buttons.', 'chat-quote-for-woocommerce' );
-    echo ' <a href="' . esc_url( $install_url ) . '">' . esc_html__( 'Install WooCommerce', 'chat-quote-for-woocommerce' ) . '</a>';
-    echo '</p></div>';
-}
 
+}
 add_action( 'admin_notices', 'cqfw_admin_notice_missing_woocommerce' );

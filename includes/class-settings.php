@@ -1386,6 +1386,16 @@ return $sanitized;
 					<strong><?php esc_html_e( 'Inbox', 'chat-quote-for-woocommerce' ); ?></strong>
 					<small><?php esc_html_e( 'Read site chat messages', 'chat-quote-for-woocommerce' ); ?></small>
 				</a>
+				<a class="cqfw-help-card" href="<?php echo esc_url( admin_url( 'admin.php?page=cqfw-quotes' ) ); ?>">
+					<span class="dashicons dashicons-media-text"></span>
+					<strong><?php esc_html_e( 'Quotes', 'chat-quote-for-woocommerce' ); ?></strong>
+					<small><?php esc_html_e( 'Set a price and reply', 'chat-quote-for-woocommerce' ); ?></small>
+				</a>
+				<a class="cqfw-help-card" href="https://nexurasecurity.com/chat-quote/docs" target="_blank" rel="noopener noreferrer">
+					<span class="dashicons dashicons-book"></span>
+					<strong><?php esc_html_e( 'Full documentation', 'chat-quote-for-woocommerce' ); ?></strong>
+					<small><?php esc_html_e( 'Opens nexurasecurity.com', 'chat-quote-for-woocommerce' ); ?></small>
+				</a>
 			</div>
 
 			<details class="cqfw-help-faq" open>
@@ -1398,7 +1408,9 @@ return $sanitized;
 					<li><strong><?php esc_html_e( 'Need WooCommerce?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'Not for support chat. Install WooCommerce when you want product, shop, and cart WhatsApp buttons.', 'chat-quote-for-woocommerce' ); ?></li>
 					<?php endif; ?>
 					<li><strong><?php esc_html_e( 'Where are chat messages?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'Chat Quote → Inbox', 'chat-quote-for-woocommerce' ); ?></li>
-					<li><strong><?php esc_html_e( 'Need Pro?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'No for basics. Pro is optional (agents, hours, checkout WhatsApp switch).', 'chat-quote-for-woocommerce' ); ?></li>
+					<li><strong><?php esc_html_e( 'How do I add a quote form?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'Put [cqfw_quote_form] on any page. Open the request under Chat Quote → Quotes, enter a price, then use "Reply on WhatsApp".', 'chat-quote-for-woocommerce' ); ?></li>
+					<li><strong><?php esc_html_e( 'Can customers pay for a quote?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'Yes, with Pro: convert the quote to an order, then send the payment link by email or WhatsApp.', 'chat-quote-for-woocommerce' ); ?></li>
+					<li><strong><?php esc_html_e( 'Need Pro?', 'chat-quote-for-woocommerce' ); ?></strong> <?php esc_html_e( 'No for basics. Pro is optional (product inquiries, payment links, agents, business hours, checkout on WhatsApp).', 'chat-quote-for-woocommerce' ); ?></li>
 				</ul>
 			</details>
 		</div>

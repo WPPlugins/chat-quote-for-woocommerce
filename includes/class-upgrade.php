@@ -49,58 +49,60 @@ class CQFW_Upgrade {
 	}
 
 	/**
-	 * Feature matrix rows for Free vs Pro (Click to Chat“style clarity).
+	 * Feature matrix rows for Free vs Pro. Keep in sync with the website table and readme.txt.
 	 *
 	 * @return array<int,array{section?:string,name:string,free:bool|string,pro:bool|string,tip?:string}>
 	 */
 	public static function get_feature_matrix() {
 		return array(
-			array( 'section' => __( 'Basic Features', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'WhatsApp Number', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true, 'tip' => __( 'Primary store WhatsApp number', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Pre-filled Message', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Web WhatsApp', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Shortcodes', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Call to Action / Buy buttons', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Notification Badge', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'section' => __( 'WhatsApp Orders', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Order on WhatsApp buttons (product, shop & cart)', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Pre-filled message: name, price, SKU, quantity & link', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Send the whole cart on WhatsApp', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'WhatsApp Web & backup number', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Shop button layouts', 'chat-quote-for-woocommerce' ), 'free' => __( 'Stacked', 'chat-quote-for-woocommerce' ), 'pro' => __( 'Stacked, side by side & custom', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Place order via WhatsApp at checkout', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
 
-			array( 'section' => __( 'Styles & Design', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Pre-defined Styles', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Custom Image Button', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Position: Fixed', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Position: Absolute', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Shop Side-by-Side Buttons', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'section' => __( 'Quotes & Payments', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Request a Quote form (shortcode)', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Quotes manager with price & status', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Reply to quotes on WhatsApp in one click', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Custom fields & file uploads in the quote form', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Convert a quote into a WooCommerce order', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Pay-now link by email or WhatsApp', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Printable quote (save as PDF)', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
 
-			array( 'section' => __( 'Display & Triggers', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Show/Hide by Post type', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Page-ID & Category rules', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Device (Desktop / Mobile)', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Time Delay', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Scroll Delay', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Click / Viewport triggers', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Visitor Country', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Login Status', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'section' => __( 'Product Inquiry', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Product Inquiry button & popup form builder', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Hide Add to Cart (inquiry-only mode)', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Selected variation saved with the inquiry', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Inquiry list, email replies & customer confirmation', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
 
-			array( 'section' => __( 'Greetings & Team', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Greeting templates 1 & 2', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Multi Agent', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Business Hours', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Offline number & CTA', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Random Numbers', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Product-page greeting override', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Form fields / attachments', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'section' => __( 'Live Chat & Team', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Floating chat with on-site live chat', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Customer Inbox & email alerts', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'File, screenshot & emoji support in chat', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Multiple agents & departments', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Business hours, offline number & offline text', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Random number rotation', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
 
-			array( 'section' => __( 'Analytics & Tracking', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Google Analytics', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => __( 'Advanced vars', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Facebook Pixel', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => __( 'Advanced vars', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Webhooks', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => __( 'Advanced vars', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Google Ads Conversion', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'section' => __( 'Design & Display Rules', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Chat button & popup styles', 'chat-quote-for-woocommerce' ), 'free' => __( '2 button + 2 popup', 'chat-quote-for-woocommerce' ), 'pro' => __( 'All styles + custom image', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Greeting templates', 'chat-quote-for-woocommerce' ), 'free' => __( '2 templates', 'chat-quote-for-woocommerce' ), 'pro' => __( '2 + product page greeting', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Show or hide by page, category, post type & device', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Show by visitor country & login status', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Open on time, scroll, click or element in view', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Button position', 'chat-quote-for-woocommerce' ), 'free' => __( 'Fixed', 'chat-quote-for-woocommerce' ), 'pro' => __( 'Fixed or absolute', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Notification badge', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
 
-			array( 'section' => __( 'WooCommerce', 'chat-quote-for-woocommerce' ) ),
-			array( 'name' => __( 'Single product & Shop buttons', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
-			array( 'name' => __( 'Product Inquiry Button & Form Builder', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Checkout → Place order via WhatsApp', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Quotes → Order / PDF / Export', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
-			array( 'name' => __( 'Share & Group chat links', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'section' => __( 'Reports, Tracking & Support', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Click reports & top products', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Google Analytics & Meta Pixel events', 'chat-quote-for-woocommerce' ), 'free' => __( 'Basic events', 'chat-quote-for-woocommerce' ), 'pro' => __( 'Events with product & page details', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Webhooks', 'chat-quote-for-woocommerce' ), 'free' => true, 'pro' => true ),
+			array( 'name' => __( 'Google Ads conversion tracking', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'CSV export (quotes, messages & inquiries)', 'chat-quote-for-woocommerce' ), 'free' => false, 'pro' => true ),
+			array( 'name' => __( 'Spam protection', 'chat-quote-for-woocommerce' ), 'free' => __( 'Honeypot + chat limit', 'chat-quote-for-woocommerce' ), 'pro' => __( 'Plus a limit on forms', 'chat-quote-for-woocommerce' ) ),
+			array( 'name' => __( 'Support', 'chat-quote-for-woocommerce' ), 'free' => __( 'WordPress.org forum', 'chat-quote-for-woocommerce' ), 'pro' => __( 'Email support', 'chat-quote-for-woocommerce' ) ),
 		);
 	}
 
@@ -200,6 +202,8 @@ class CQFW_Upgrade {
 					<div class="cqfw-go-pro-hero__card">
 						<h3><?php esc_html_e( 'Pro highlights', 'chat-quote-for-woocommerce' ); ?></h3>
 						<ul>
+							<li><?php esc_html_e( 'Quote → order → pay-now link', 'chat-quote-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Product inquiry form & inquiry-only mode', 'chat-quote-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Multi-agent WhatsApp routing', 'chat-quote-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Business hours & offline CTA/number', 'chat-quote-for-woocommerce' ); ?></li>
 							<li><?php esc_html_e( 'Time / scroll / click / viewport triggers', 'chat-quote-for-woocommerce' ); ?></li>
@@ -246,6 +250,11 @@ class CQFW_Upgrade {
 					<a class="button button-primary button-hero cqfw-btn-buy" href="<?php echo esc_url( $upgrade ); ?>">
 						<?php esc_html_e( 'View Pro plans', 'chat-quote-for-woocommerce' ); ?>
 					</a>
+					<p style="margin-top:14px;font-size:13px;">
+						<a href="https://nexurasecurity.com/chat-quote/#pricing" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See pricing on the website', 'chat-quote-for-woocommerce' ); ?></a>
+						&nbsp;·&nbsp;
+						<a href="https://nexurasecurity.com/chat-quote/docs" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Read the documentation', 'chat-quote-for-woocommerce' ); ?></a>
+					</p>
 				</div>
 		</section>
 		<?php

@@ -146,7 +146,7 @@ class CQFW_Cart {
 		$html = sprintf(
 			'<div class="cqfw-cart-cta"><a class="button alt cqfw-wa-button cqfw-cta-wa-btn" style="display:flex;justify-content:center;align-items:center;width:100%%;%1$s" href="%2$s" data-cqfw-track="1" data-page-type="cart" data-product-id="" data-whatsapp-url="%2$s">%3$s%4$s</a></div>',
 			esc_attr( CQFW_Settings::get_button_inline_style() ),
-			esc_url( $url ),
+			CQFW_Analytics::esc_whatsapp_url( $url ),
 			$this->render_button_icon(),
 			$this->render_button_label( __( 'Send Cart to WhatsApp', 'chat-quote-for-woocommerce' ) )
 		);

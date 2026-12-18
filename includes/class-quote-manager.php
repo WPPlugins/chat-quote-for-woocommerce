@@ -68,8 +68,12 @@ class CQFW_Quote_Manager {
 			}
 			echo '<div class="cqfw-quotes-toolbar"><h2 class="cqfw-section-title">' . esc_html__( 'Quote Requests', 'chat-quote-for-woocommerce' ) . '</h2>';
 			if ( current_user_can( 'manage_options' ) ) {
-				$export_url = wp_nonce_url( admin_url( 'admin.php?cqfw_action=export_csv&type=quotes' ), 'cqfw_export_nonce', 'nonce' );
-				echo '<a href="' . esc_url( $export_url ) . '" class="button button-secondary">' . esc_html__( 'Export quotes (CSV)', 'chat-quote-for-woocommerce' ) . '</a>';
+				if ( class_exists( 'CQFW_Pro_Export' ) && function_exists( 'cqfw_can_use_pro' ) && cqfw_can_use_pro() ) {
+					$export_url = wp_nonce_url( admin_url( 'admin.php?cqfw_action=export_csv&type=quotes' ), 'cqfw_export_nonce', 'nonce' );
+					echo '<a href="' . esc_url( $export_url ) . '" class="button button-secondary">' . esc_html__( 'Export quotes (CSV)', 'chat-quote-for-woocommerce' ) . '</a>';
+				} else {
+					echo '<a href="' . esc_url( admin_url( 'admin.php?page=cqfw-go-pro' ) ) . '" class="button button-secondary">' . esc_html__( 'Export quotes (CSV) — Pro', 'chat-quote-for-woocommerce' ) . '</a>';
+				}
 			}
 			echo '</div>';
 			echo '<hr class="wp-header-end" />';
@@ -134,6 +138,12 @@ class CQFW_Quote_Manager {
 			?>
 		</h1>
 		<a href="<?php echo esc_url( admin_url( 'admin.php?page=cqfw-quotes' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Back to List', 'chat-quote-for-woocommerce' ); ?></a>
+		<?php
+		$wa_url = self::get_customer_whatsapp_url( $quote );
+		if ( $wa_url ) :
+			?>
+			<a href="<?php echo CQFW_Analytics::esc_whatsapp_url( $wa_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by helper. ?>" target="_blank" rel="noopener" class="page-title-action"><?php esc_html_e( 'Reply on WhatsApp', 'chat-quote-for-woocommerce' ); ?></a>
+		<?php endif; ?>
 		<?php do_action( 'cqfw_quote_action_buttons', $quote->id ); ?>
 		<hr class="wp-header-end" />
 
@@ -285,6 +295,45 @@ class CQFW_Quote_Manager {
 	}
 
 	/**
+	 * Build a WhatsApp click-to-chat link to the customer, pre-filled with the quote reply.
+	 *
+	 * @param object $quote Quote row.
+	 * @param string $extra Optional extra line (e.g. a payment link).
+	 * @return string Empty when the phone number is unusable.
+	 */
+	public static function get_customer_whatsapp_url( $quote, $extra = '' ) {
+		$digits = preg_replace( '/\D+/', '', (string) ( isset( $quote->phone ) ? $quote->phone : '' ) );
+		if ( strlen( $digits ) < 8 ) {
+			return '';
+		}
+		$lines = array(
+			/* translators: 1: customer name, 2: quote ID */
+			sprintf( __( 'Hello %1$s, about your quote request #%2$d:', 'chat-quote-for-woocommerce' ), $quote->customer_name, $quote->id ),
+		);
+		if ( ! empty( $quote->product_id ) ) {
+			$lines[] = get_the_title( (int) $quote->product_id );
+		}
+		if ( '' !== (string) $quote->quoted_price ) {
+			/* translators: %s: quoted price */
+			$lines[] = sprintf( __( 'Quoted price: %s', 'chat-quote-for-woocommerce' ), $quote->quoted_price );
+		}
+		if ( '' !== trim( wp_strip_all_tags( (string) $quote->admin_response ) ) ) {
+			$lines[] = wp_strip_all_tags( (string) $quote->admin_response );
+		}
+		if ( '' !== $extra ) {
+			$lines[] = $extra;
+		}
+		/**
+		 * Filter the WhatsApp reply text sent to a quote customer.
+		 *
+		 * @param string $text  Message.
+		 * @param object $quote Quote row.
+		 */
+		$text = (string) apply_filters( 'cqfw_quote_whatsapp_reply_text', implode( "\n\n", $lines ), $quote );
+		return 'https://wa.me/' . $digits . '?text=' . rawurlencode( $text );
+	}
+
+	/**
 	 * Handle admin post update.
 	 *
 	 * @return void
@@ -325,7 +374,15 @@ class CQFW_Quote_Manager {
 		$quote_row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table` WHERE id = %d", $quote_id ) );
 
 		if ( $quote_row ) {
-			do_action( 'cqfw_quote_status_updated', $quote_id, $status, $quote_row );
+			/**
+			 * Fires after an admin updates a quote.
+			 *
+			 * @param int    $quote_id   Quote ID.
+			 * @param string $status     New status.
+			 * @param object $quote_row  Quote row.
+			 * @param bool   $send_email Whether the admin asked to email the customer.
+			 */
+			do_action( 'cqfw_quote_status_updated', $quote_id, $status, $quote_row, (bool) $send_email );
 		}
 
 		if ( $send_email && $quote_row && is_email( $quote_row->email ) ) {

@@ -1,10 +1,10 @@
-=== Chat Quote for WooCommerce – Instant Chat & Order Quote Widget ===
+=== Chat Quote for WooCommerce – Request a Quote, Product Inquiry & Order Chat Button ===
 Contributors: prokashsarker2026, freemius
 Tags: whatsapp chat, product inquiry, request quote, live chat, woocommerce
 Requires at least: 6.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,8 @@ Useful for wholesale, B2B, custom and made-to-order products, and higher-priced 
 * **Variable products (Pro):** Selected variation, attributes (size, color), variation price, and image are saved with the inquiry.
 * **Inquiry email (Pro):** Admin alert plus a customer confirmation. Reply from the inquiry screen; status moves to Replied.
 * **Inquiry dashboard (Pro):** Search, status tabs, product / date / type filters, bulk actions, pagination, and CSV export.
+* **Reply to a quote on WhatsApp (Free):** One click opens WhatsApp to the customer with the quoted price and your reply already written.
+* **Quote → Order → Payment link (Pro):** Turn a quote into a WooCommerce order, then email or WhatsApp the customer an "Accept quote & pay now" link. They pay on the normal WooCommerce payment page with any gateway you have enabled.
 
 = Why stores use it =
 
@@ -59,11 +61,29 @@ Useful for wholesale, B2B, custom and made-to-order products, and higher-priced 
 
 Free features are complete without payment. Pro ships as a separate package (Freemius). It is not trialware inside the WordPress.org download.
 
-**Free:** WhatsApp number and backup number, message templates, Web WhatsApp, `[cqfw_quote_form]`, product / shop / cart / floating buttons, chat styles 1–2, shop stack layouts, fixed position, display rules, greeting templates, Google Analytics, Facebook Pixel, webhooks, Inbox, Quotes, Reports, and optional instant email.
+**Free:** WhatsApp number and backup number, message templates, Web WhatsApp, `[cqfw_quote_form]`, product / shop / cart / floating buttons, chat styles 1–2, shop stack layouts, fixed position, display rules, greeting templates, Google Analytics, Facebook Pixel, webhooks, Inbox, Quotes with Reply on WhatsApp, Reports, and optional instant email.
 
-**Pro:** Product Inquiry button and form builder, inquiry-only (hide Add to Cart), variable-product details, inquiry list with filters and CSV, customer confirmation and admin reply email, multi-agent, business hours, offline and random numbers, time / scroll / click triggers, country and login rules, notification badge, custom image button, absolute position, shop side-by-side and custom layouts, Google Ads conversion, checkout WhatsApp, quote custom fields and attachments, Quotes → Order, PDF / print, and CSV export.
+**Pro:** Product Inquiry button and form builder, inquiry-only (hide Add to Cart), variable-product details, inquiry list with filters and CSV, customer confirmation and admin reply email, multi-agent, business hours, offline and random numbers, time / scroll / click triggers, country and login rules, notification badge, custom image button, absolute position, shop side-by-side and custom layouts, Google Ads conversion, checkout WhatsApp, quote custom fields and attachments, Quotes → Order with pay-now link, PDF / print, and CSV export.
 
-Compare in the plugin: **Chat Quote → Go Pro**.
+Compare in the plugin under **Chat Quote → Go Pro**, or see the [full Free vs Pro table](https://nexurasecurity.com/chat-quote/) on the website.
+
+= Pro pricing =
+
+Every plan includes all Pro features. The only difference is the number of sites.
+
+* **1 site:** $2.90 / month, $23.88 / year (about $1.99 / month), or $69 once for lifetime
+* **5 sites:** $5.90 / month, $49 / year, or $149 once for lifetime
+* **20 sites:** $11.90 / month, $99 / year, or $249 once for lifetime
+
+Try Pro free for 7 days, no credit card required. Paid plans have a 7-day money-back guarantee. Prices are in USD, and taxes may apply at checkout.
+
+[See plans and start the free trial](https://nexurasecurity.com/chat-quote/#pricing)
+
+= Links =
+
+* [Plugin website](https://nexurasecurity.com/chat-quote/)
+* [Documentation](https://nexurasecurity.com/chat-quote/docs)
+* [Pricing](https://nexurasecurity.com/chat-quote/#pricing)
 
 = Request a Quote shortcode =
 
@@ -99,6 +119,8 @@ Tie the form to a product:
 * WordPress Multisite.
 * Shared hosting: core email alerts do not depend on WP-Cron.
 * Translations: Bengali, Hindi, Spanish, French, German, Arabic, Portuguese, Turkish, Japanese, and Chinese.
+* WooCommerce HPOS (High-Performance Order Storage) and Cart / Checkout blocks — compatibility declared.
+* PHP 7.4 or newer.
 * Clean uninstall removes plugin data.
 * WordPress Playground live preview on the plugin page.
 
@@ -125,6 +147,9 @@ No. Floating live chat works without WooCommerce. Product, shop, cart, and produ
 
 = Can customers request a quote? =
 Yes. Use the WhatsApp quote button, or place `[cqfw_quote_form]` on any page. Submissions are listed under **Chat Quote → Quotes**.
+
+= Can customers pay for an accepted quote online? =
+Yes, with Pro. Open the quote, click **Convert to Order & get payment link**, then **Email payment link** or **Send payment link on WhatsApp**. The customer pays on the standard WooCommerce order-pay page. The quoted price is used as the line total for the requested quantity.
 
 = What is the Product Inquiry button? =
 Pro adds an "ask about this product" button and form on single products and the shop. You can place it beside Add to Cart, after the price, or around the cart form. Per product you can force it on, turn it off, or hide Add to Cart (inquiry-only).
@@ -171,12 +196,56 @@ Yes, with themes that use standard WooCommerce hooks for product, shop, and cart
 = Does it support WordPress Multisite? =
 Yes, including per-site settings and a clean network uninstall.
 
+= Is it compatible with WooCommerce HPOS and the block Cart / Checkout? =
+Yes. The plugin declares compatibility with High-Performance Order Storage and the Cart and Checkout blocks. Chats, quotes, and inquiries live in the plugin's own tables, not in order meta.
+
+= Is the chat private and GDPR friendly? =
+Messages stay in your own WordPress database — no third-party chat server. Visitor IPs are stored only as a one-way hash for click stats. A conversation can only be resumed from the visitor's own browser, and you can delete conversations from the Inbox.
+
+= How is spam blocked? =
+The quote form has a hidden honeypot field, and visitor chat messages are rate limited per IP (30 per 10 minutes, filterable with `cqfw_chat_rate_limit`). Pro adds a per-IP limit on quote and inquiry forms.
+
+= How much does Pro cost? =
+From $23.88 per year for one site, with all Pro features included. There are also monthly, lifetime, 5-site, and 20-site plans, and a 7-day free trial without a credit card. See [current pricing](https://nexurasecurity.com/chat-quote/#pricing).
+
+= Where is the documentation? =
+Read the [setup guide and documentation](https://nexurasecurity.com/chat-quote/docs). Inside WordPress, open **Chat Quote → How to use**.
+
 = Is there a live demo? =
 Yes. Use **Live Preview** on the plugin page (WordPress Playground).
 
  
 
 == Changelog ==
+
+= 1.3.0 =
+* Added: "Reply on WhatsApp" button on every quote (Free) — opens WhatsApp to the customer with the quoted price and your reply pre-filled
+* Added (Pro): Quote → Order → Payment link — email or WhatsApp the customer an "Accept quote & pay now" link, with a copy-link box on the quote screen
+* Added: Try Pro free for 7 days — no credit card required
+* Added (Pro): Quote update emails include a "Pay now" button when the quote has an unpaid order
+* Fixed (Pro): Quote update emails were sent on every save even when "Email this response to the customer" was not ticked
+* Fixed (Pro): Convert to Order ignored the quoted price and used the regular product price — the order now uses the quoted price
+* Improved (Pro): Quoted prices such as "1.500,50" or "$1,500" are read correctly
+* Fixed: Line breaks in pre-filled WhatsApp messages (product, shop and cart buttons) were being removed
+* Fixed: Chat popup showed the placeholder text "Any questions related to Multi Agent?" when no subtitle was set
+* Improved: Live chat checks for new messages less often when the conversation is quiet or the tab is hidden — much lighter on shared hosting
+* Improved: CSV export buttons in the Free version now link to the upgrade page instead of a dead end
+* Improved: Clearer Free vs Pro comparison, with links to the documentation and pricing
+* Improved: Clearer plugin title
+* Fixed: PHP notice about translations loading too early on WordPress 6.7 and newer
+
+= 1.2.4 =
+* Security: Chat conversations can no longer be resumed by typing another visitor's phone number (prevented reading someone else's chat history)
+* Security: Per-IP rate limit for visitor chat messages (filter `cqfw_chat_rate_limit`)
+* Security: CSV exports neutralise spreadsheet formula injection
+* Added: Free honeypot spam check and email validation on the `[cqfw_quote_form]` form
+* Added: Declared WooCommerce HPOS and Cart / Checkout blocks compatibility
+* Fixed: Fatal "cannot redeclare" error when the Pro package is activated while the Free plugin is still active
+* Fixed: Pro modules no longer run after a license or trial expires (Free features keep working)
+* Fixed: "Convert to Order" no longer creates a duplicate order when clicked twice
+* Fixed: PHP 8.4+ `fputcsv()` deprecation notice in CSV export
+* Updated: Freemius SDK 2.13.5 (security hardening)
+* Updated: Tested up to WordPress 7.2 and WooCommerce 11.3
 
 = 1.2.3 =
 * Added: Complete global country dial code list (245 countries and territories) including Cameroon (+237) and all international regions
@@ -242,6 +311,12 @@ Yes. Use **Live Preview** on the plugin page (WordPress Playground).
 * Added clean uninstall with multisite support
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Reply to quotes on WhatsApp in one click (Free), and send customers a pay-now link for accepted quotes (Pro). Fixes unwanted quote update emails.
+
+= 1.2.4 =
+Security and stability release: chat privacy fix, spam protection, Freemius SDK 2.13.5, WordPress 7.2 and WooCommerce HPOS compatibility. No settings change — recommended for all users.
 
 = 1.2.3 =
 Full global country dial codes (245 countries/territories) including Cameroon (+237), real-time searchable country picker, and smart phone prefix deduplication. Recommended update for all users.

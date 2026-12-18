@@ -1042,7 +1042,7 @@ class CQFW_Chat_Styles {
 						</div>
 						<div class="cqfw-pthumb-title-wrap">
 							<span class="cqfw-pthumb-title">Chat with us</span>
-							<span class="cqfw-pthumb-sub">Any questions related to Multi Agent?</span>
+							<span class="cqfw-pthumb-sub">Have a question? We usually reply within minutes.</span>
 						</div>
 						<span class="cqfw-pthumb-close">&times;</span>
 					</div>
@@ -1305,7 +1305,7 @@ class CQFW_Chat_Styles {
 							</div>
 							<div class="cqfw-pthumb-s4-header-text">
 								<span class="cqfw-pthumb-s4-title"><?php esc_html_e( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></span>
-								<span class="cqfw-pthumb-s4-sub"><?php esc_html_e( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></span>
+								<span class="cqfw-pthumb-s4-sub"><?php esc_html_e( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></span>
 							</div>
 						</div>
 						<span class="cqfw-pthumb-s4-close">&times;</span>
@@ -1406,7 +1406,7 @@ class CQFW_Chat_Styles {
 							</div>
 							<div class="cqfw-pthumb-s5-header-text">
 								<span class="cqfw-pthumb-s5-title"><?php esc_html_e( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></span>
-								<span class="cqfw-pthumb-s5-sub"><?php esc_html_e( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></span>
+								<span class="cqfw-pthumb-s5-sub"><?php esc_html_e( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></span>
 							</div>
 						</div>
 						<span class="cqfw-pthumb-s5-close">&times;</span>
@@ -1495,7 +1495,7 @@ class CQFW_Chat_Styles {
 							</div>
 							<div class="cqfw-pthumb-s6-header-text">
 								<span class="cqfw-pthumb-s6-title"><?php esc_html_e( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></span>
-								<span class="cqfw-pthumb-s6-sub"><?php esc_html_e( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></span>
+								<span class="cqfw-pthumb-s6-sub"><?php esc_html_e( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></span>
 							</div>
 						</div>
 						<span class="cqfw-pthumb-s6-close">&times;</span>

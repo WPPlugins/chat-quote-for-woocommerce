@@ -264,6 +264,34 @@ class CQFW_Analytics {
 	}
 
 	/**
+	 * Per-IP chat rate limit (transient based, works without object cache).
+	 *
+	 * @return bool True when the request is allowed.
+	 */
+	public static function check_chat_rate_limit() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		if ( '' === $ip ) {
+			return true;
+		}
+		/**
+		 * Filter the max visitor chat messages per IP in a 10 minute window.
+		 *
+		 * @param int $limit Default 30.
+		 */
+		$limit = (int) apply_filters( 'cqfw_chat_rate_limit', 30 );
+		if ( $limit <= 0 ) {
+			return true;
+		}
+		$key   = 'cqfw_chat_rl_' . md5( $ip );
+		$count = (int) get_transient( $key );
+		if ( $count >= $limit ) {
+			return false;
+		}
+		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
+		return true;
+	}
+
+	/**
 	 * Save chat message.
 	 */
 	public function send_chat_message() {
@@ -296,19 +324,17 @@ class CQFW_Analytics {
 		$name  = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		$phone = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
 
-		if ( empty( $session_id ) ) {
-			// Try to find an existing session for this phone number
-			if ( ! empty( $phone ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-				$existing_session = $wpdb->get_var( $wpdb->prepare( "SELECT session_id FROM `$table` WHERE phone = %s AND phone != '' ORDER BY id DESC LIMIT 1", $phone ) );
-				if ( ! empty( $existing_session ) ) {
-					$session_id = $existing_session;
-				}
-			}
+		// Security: never resume a conversation by phone number from a public endpoint —
+		// that returned the session ID (and so the full history incl. admin replies) to
+		// anyone who typed someone else's phone. Sessions are resumed only by the random
+		// ID kept in the visitor's browser.
+		if ( empty( $session_id ) || ! preg_match( '/^[A-Za-z0-9_-]{8,64}$/', $session_id ) ) {
+			$session_id = wp_generate_uuid4();
+		}
 
-			if ( empty( $session_id ) ) {
-				$session_id = wp_generate_uuid4();
-			}
+		// Basic flood protection: max 30 chat messages per IP per 10 minutes.
+		if ( ! self::check_chat_rate_limit() ) {
+			wp_send_json_error( array( 'message' => __( 'Too many messages. Please wait a few minutes and try again.', 'chat-quote-for-woocommerce' ) ), 429 );
 		}
 
 		// If name or phone is empty, look up the last message in this session to populate them
@@ -881,6 +907,24 @@ class CQFW_Analytics {
 
 		return 'https://wa.me/' . preg_replace( '/\D/', '', $number ) .
 			'?text=' . rawurlencode( self::normalize_plain_text( $message ) );
+	}
+
+	/**
+	 * Escape a WhatsApp click-to-chat URL for an HTML attribute.
+	 *
+	 * esc_url() deliberately strips encoded line breaks (%0A / %0D), which turned every
+	 * pre-filled WhatsApp message into one long line. For WhatsApp hosts only, the URL
+	 * (built with rawurlencode, so it holds no quotes or spaces) is escaped as an attribute.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function esc_whatsapp_url( $url ) {
+		$url = (string) $url;
+		if ( ! preg_match( '#^https://(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)/[^\s"\'<>]*$#i', $url ) ) {
+			return esc_url( $url );
+		}
+		return esc_attr( $url );
 	}
 
 	/**

@@ -9,6 +9,9 @@
 	var lastMessageId = 0;
 	var renderedAdminMessageIds = [];
 	var threadPollInterval = null;
+	// Adaptive polling: 3s while a thread is active, backs off to 10s, 30s in a hidden tab.
+	var threadPollGen = 0;
+	var threadPollDelay = 3000;
 	var sidebarPollInterval = null;
 	var searchTimeout = null;
 
@@ -376,8 +379,9 @@
 		$bubblesContainer.html( '<div class="cqfw-inbox-loading">Loading message history...</div>' );
 
 		// Stop previous polling
+		threadPollGen++;
 		if ( threadPollInterval ) {
-			clearInterval( threadPollInterval );
+			clearTimeout( threadPollInterval );
 		}
 
 		// Fetch history
@@ -405,8 +409,17 @@
 		} );
 	}
 
-	function pollThreadNow() {
-		if ( ! activeSessionId ) {
+	function scheduleThreadPoll( gen ) {
+		if ( gen !== threadPollGen ) {
+			return;
+		}
+		threadPollInterval = setTimeout( function () {
+			pollThreadNow( gen );
+		}, document.hidden ? 30000 : threadPollDelay );
+	}
+
+	function pollThreadNow( gen ) {
+		if ( gen !== threadPollGen || ! activeSessionId ) {
 			return;
 		}
 		$.ajax( {
@@ -420,20 +433,26 @@
 			},
 			dataType: 'json'
 		} ).then( function ( response ) {
-			if ( response && response.success && response.data && response.data.messages ) {
+			if ( response && response.success && response.data && response.data.messages && response.data.messages.length ) {
 				response.data.messages.forEach( function ( msg ) {
 					appendBubble( msg.message, msg.sender, msg.created_at, msg.id );
 				} );
+				threadPollDelay = 3000;
+			} else {
+				threadPollDelay = Math.min( Math.round( threadPollDelay * 1.5 ), 10000 );
 			}
+		} ).always( function () {
+			scheduleThreadPoll( gen );
 		} );
 	}
 
 	function startThreadPolling() {
+		threadPollGen++;
 		if ( threadPollInterval ) {
-			clearInterval( threadPollInterval );
+			clearTimeout( threadPollInterval );
 		}
-		pollThreadNow();
-		threadPollInterval = setInterval( pollThreadNow, 1500 );
+		threadPollDelay = 3000;
+		pollThreadNow( threadPollGen );
 	}
 
 	// Setup DOM triggers
@@ -455,8 +474,9 @@
 	$mobileBack.on( 'click', function () {
 		$root.removeClass( 'is-thread-active' );
 		activeSessionId = '';
+		threadPollGen++;
 		if ( threadPollInterval ) {
-			clearInterval( threadPollInterval );
+			clearTimeout( threadPollInterval );
 			threadPollInterval = null;
 		}
 		$threadsList.find( '.cqfw-thread-item' ).removeClass( 'is-active' );
@@ -596,6 +616,8 @@
 				appendBubble( displayMsg, 'admin', new Date().toISOString().replace('T', ' ').substring(0, 19), newMsgId );
 				// Reload sidebar to show latest snippet
 				loadConversations( $search.val(), true );
+				// Customer will likely answer soon — poll quickly again.
+				startThreadPolling();
 			} else {
 				alert( response.data && response.data.message ? response.data.message : 'Error sending reply.' );
 			}
@@ -677,8 +699,12 @@
 	loadConversations( '', false );
 
 	// Start background sidebar polling every 3 seconds
+	// Refresh the conversation list every 5s (skipped while the tab is hidden).
 	sidebarPollInterval = setInterval( function () {
+		if ( document.hidden ) {
+			return;
+		}
 		loadConversations( $search.val(), true );
-	}, 2000 );
+	}, 5000 );
 
 } )( jQuery );

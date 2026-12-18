@@ -12,6 +12,9 @@
 	var renderedMessageIds = [];
 	var lastMessageId = 0;
 	var pollInterval = null;
+	// Adaptive polling: 3s while active, backs off to 15s when quiet, 30s in a hidden tab.
+	var pollGen = 0;
+	var pollDelay = 3000;
 
 	/* ---------- Helpers ---------- */
 
@@ -357,8 +360,9 @@
 				localStorage.removeItem( 'cqfw_visitor_phone' );
 				renderedMessageIds = [];
 				lastMessageId = 0;
+				pollGen++;
 				if ( pollInterval ) {
-					clearInterval( pollInterval );
+					clearTimeout( pollInterval );
 					pollInterval = null;
 				}
 				var messagesArea = getMessagesArea( getPanel( getWidgetRoot() ) );
@@ -462,7 +466,13 @@
 			}
 		}
 
-		function pollNow() {
+		function scheduleNextPoll( gen ) {
+			if ( gen !== pollGen ) { return; }
+			pollInterval = setTimeout( function () { pollNow( gen ); }, document.hidden ? 30000 : pollDelay );
+		}
+
+		function pollNow( gen ) {
+			if ( gen !== pollGen ) { return; }
 			var currentSessionId = localStorage.getItem( 'cqfw_session_id' );
 			if ( ! currentSessionId ) { return; }
 			postAjax( pollAction, {
@@ -475,15 +485,32 @@
 						var time = msg.created_at_gmt ? (msg.created_at_gmt.replace(' ', 'T') + 'Z') : msg.created_at;
 						appendBubble( messagesArea, msg.message, type, msg.id, time );
 					} );
+					pollDelay = 3000;
+				} else {
+					pollDelay = Math.min( Math.round( pollDelay * 1.5 ), 15000 );
 				}
+			} ).catch( function () {
+				pollDelay = Math.min( pollDelay * 2, 30000 );
+			} ).then( function () {
+				scheduleNextPoll( gen );
 			} );
 		}
 
 		function startPolling() {
-			if ( pollInterval ) { clearInterval( pollInterval ); }
-			pollNow();
-			pollInterval = setInterval( pollNow, 1500 );
+			pollGen++;
+			if ( pollInterval ) { clearTimeout( pollInterval ); }
+			pollDelay = 3000;
+			pollNow( pollGen );
 		}
+
+		// Check right away when the visitor comes back to the tab.
+		document.addEventListener( 'visibilitychange', function () {
+			if ( ! document.hidden && pollInterval ) {
+				clearTimeout( pollInterval );
+				pollDelay = 3000;
+				pollNow( pollGen );
+			}
+		} );
 
 		// Load session history on startup if exists
 		if ( sessionId ) {

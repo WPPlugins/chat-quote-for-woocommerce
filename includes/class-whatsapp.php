@@ -105,7 +105,9 @@ class CQFW_WhatsApp {
 		add_filter( 'render_block', array( $this, 'filter_product_button_block' ), 20, 2 );
 		add_filter( 'woocommerce_blocks_product_grid_item_html', array( $this, 'filter_blocks_product_grid_item' ), 20, 3 );
 
-		$position = CQFW_Settings::get_setting( 'button_position', 'after_add_to_cart' );
+		// Read the raw option: merged defaults contain translated strings, which must not load before `init`.
+		$saved    = get_option( CQFW_Settings::OPTION_NAME, array() );
+		$position = is_array( $saved ) && ! empty( $saved['button_position'] ) ? $saved['button_position'] : 'after_add_to_cart';
 		if ( 'before_add_to_cart' === $position ) {
 			add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'render_product_button' ) );
 		} elseif ( 'product_meta' === $position ) {
@@ -498,7 +500,7 @@ class CQFW_WhatsApp {
 		$wa_btn = sprintf(
 			'<a class="cqfw-inline-btn cqfw-cta-wa-btn" style="display:flex;justify-content:center;align-items:center;%1$s" href="%2$s" data-cqfw-track="1" data-page-type="%3$s" data-product-id="%4$d" data-whatsapp-url="%2$s">%5$s%6$s</a>',
 			esc_attr( $wa_style ),
-			esc_url( $url ),
+			CQFW_Analytics::esc_whatsapp_url( $url ),
 			esc_attr( $context ),
 			absint( $product->get_id() ),
 			$icon_html,
@@ -824,7 +826,7 @@ class CQFW_WhatsApp {
                     </div>
                     <div class="cqfw-s6-header-text">
                         <h3 class="cqfw-s6-title"><?php echo ! empty( $settings['chat_popup_title'] ) ? esc_html( $settings['chat_popup_title'] ) : esc_html__( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></h3>
-                        <p class="cqfw-s6-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></p>
+                        <p class="cqfw-s6-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></p>
                     </div>
                 </div>
                 <button type="button" class="cqfw-chat-close cqfw-s6-close-btn" aria-label="<?php echo esc_attr__( 'Close chat', 'chat-quote-for-woocommerce' ); ?>">
@@ -849,7 +851,7 @@ class CQFW_WhatsApp {
                     </div>
                     <div class="cqfw-s5-header-text">
                         <h3 class="cqfw-s5-title"><?php echo ! empty( $settings['chat_popup_title'] ) ? esc_html( $settings['chat_popup_title'] ) : esc_html__( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></h3>
-                        <p class="cqfw-s5-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></p>
+                        <p class="cqfw-s5-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></p>
                     </div>
                 </div>
                 <button type="button" class="cqfw-chat-close cqfw-s5-close-btn" aria-label="<?php echo esc_attr__( 'Close chat', 'chat-quote-for-woocommerce' ); ?>">
@@ -865,7 +867,7 @@ class CQFW_WhatsApp {
                     </div>
                     <div class="cqfw-s4-header-text">
                         <h3 class="cqfw-s4-title"><?php echo ! empty( $settings['chat_popup_title'] ) ? esc_html( $settings['chat_popup_title'] ) : esc_html__( 'Chat with us', 'chat-quote-for-woocommerce' ); ?></h3>
-                        <p class="cqfw-s4-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' ); ?></p>
+                        <p class="cqfw-s4-subtitle"><?php echo ! empty( $settings['chat_popup_subtitle'] ) ? esc_html( $settings['chat_popup_subtitle'] ) : esc_html__( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' ); ?></p>
                     </div>
                 </div>
                 <button type="button" class="cqfw-chat-close cqfw-s4-close-btn" aria-label="<?php echo esc_attr__( 'Close chat', 'chat-quote-for-woocommerce' ); ?>">
@@ -918,7 +920,7 @@ class CQFW_WhatsApp {
                         <p class="cqfw-multi-agent-subtitle">
                             <?php 
                             if ( $is_modern_card ) {
-                                esc_html_e( 'Any questions related to Multi Agent?', 'chat-quote-for-woocommerce' );
+                                esc_html_e( 'Have a question? We usually reply within minutes.', 'chat-quote-for-woocommerce' );
                             } else {
                                 esc_html_e( 'Typically replies fast', 'chat-quote-for-woocommerce' );
                             }
